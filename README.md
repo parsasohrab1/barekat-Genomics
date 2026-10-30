@@ -80,3 +80,8 @@ docker compose up worker
 ---
 
 ## Goal: to provide a platform for analyzing genomic and pharmacogenomic data to identify biomarkers and predict drug response.
+
+
+## Articles
+
+See [docs/ARTICLE.md](docs/ARTICLE.md) for the article prepared from this product (in preparation) and [docs/TRL.md](docs/TRL.md) for its TRL 4 evidence.
