@@ -34,6 +34,7 @@ uvicorn barekat_genomics.api.main:app --reload
 
 Infrastructure documentation: [docs/INFRASTRUCTURE.md](docs/INFRASTRUCTURE.md)
 Operator guide: [docs/OPERATOR_GUIDE.md](docs/OPERATOR_GUIDE.md)
+Cell Reports Methods manuscript: [manuscript/cell-reports-methods/README.md](manuscript/cell-reports-methods/README.md)
 
 ### One-click staging
 

@@ -1,0 +1,11 @@
+Dear Editors,
+
+Please consider the revised manuscript "barekat-Genomics: An Integrated Genomic and Pharmacogenomic Analysis Platform from Raw FASTQ to Machine-Learning-Based Clinical Interpretation" for Cell Reports Methods.
+
+The manuscript describes a containerized laboratory platform that runs a pharmacogenomic pipeline from FASTQ or BAM input through quality control, alignment, duplicate marking, single-sample variant calling, annotation, and a synthetic-data machine-learning ranker, and that exposes the run through a web dashboard. The revision adds the funding declaration (no specific grant was received), a declaration of interests, author contributions, a lead contact, and a public code repository. Technical statements were corrected so they match the software: HaplotypeCaller runs in single-sample VCF mode, the reference bundle is mounted rather than built into the image, and the reported benchmark is the recorded synthetic fixture (recall 1.00, precision 0.71). The work is a laboratory prototype and is not offered for clinical use.
+
+The code is available at https://github.com/parsasohrab1/barekat-Genomics.
+
+Sincerely,
+Mohammad Parsa Sohrabi
+oil.ms.sohrabi@gmail.com
