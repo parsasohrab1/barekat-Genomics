@@ -6,8 +6,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from barekat_genomics.core.config import get_settings
 from barekat_genomics.modules.analyzer import analyze_module, result_to_dict
-from barekat_genomics.modules.registry import DEFAULT_MODULE
+from barekat_genomics.modules.registry import DEFAULT_MODULE, get_module
 from barekat_genomics.pipeline.alignment import align_fastq, prepare_bam
 from barekat_genomics.pipeline.interpretation import (
     VariantInterpretation,
@@ -21,8 +22,13 @@ from barekat_genomics.pipeline.preprocessing import (
     run_quality_control,
 )
 from barekat_genomics.pipeline.reference import sample_work_dir
-from barekat_genomics.pipeline.report_builder import build_clinical_report, executive_summary_text
+from barekat_genomics.pipeline.report_builder import (
+    build_clinical_report,
+    executive_summary_text,
+    validate_clinical_content,
+)
 from barekat_genomics.pipeline.variant_calling import CalledVariant, call_variants, filter_variants
+from barekat_genomics.pipeline.vcf_genotypes import read_vcf_genotypes
 
 StageCallback = Callable[[str], None]
 
@@ -72,6 +78,35 @@ def run_full_pipeline(
             on_stage(name)
 
     try:
+        if is_vcf_research_run(ft, profile.assay_type, module_id):
+            _stage("quality_control")
+            _stage("variant_calling")
+            sites = read_vcf_genotypes(Path(file_path))
+            summary = (
+                f"Research VCF genotype report with {len(sites)} input records. "
+                "Genotypes and site filters are as reported in the input; unlisted sites "
+                "are unknown. No drug recommendations were generated."
+            )
+            _stage("interpretation")
+            clinical = validate_clinical_content({
+                "executive_summary": [summary],
+                "metadata": {"genome_build": genome_build, "patient_external_id": label},
+                "vcf_research": {"observations": [site.model_dump() for site in sites]},
+            })
+            return PipelineResult(
+                qc_metrics=QCMetrics(
+                    0, 0.0, 0.0, 0.0, True,
+                    ["Single-sample VCF structure checked; sequencing and genotype quality not assessed."],
+                ),
+                variants=[],
+                interpretations=[],
+                drug_recommendations={},
+                clinical_content=clinical,
+                report_summary=summary,
+                success=True,
+                work_dir=str(work),
+            )
+
         if is_production_pipeline() and ft != "VCF":
             assert_production_ready(genome_build)
 
@@ -168,3 +203,12 @@ def run_full_pipeline(
             error=str(e),
             work_dir=str(work),
         )
+
+
+def is_vcf_research_run(file_type: str, assay_type: str, module_id: str) -> bool:
+    return (
+        file_type.upper() == "VCF"
+        and assay_type.lower() == "panel"
+        and get_settings().pipeline_mode == "production"
+        and get_module(module_id).category == "pharmacogenomics"
+    )

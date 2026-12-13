@@ -13,7 +13,7 @@ export default function SampleUploadModal({ open, onClose, onSuccess }: SampleUp
   const [patients, setPatients] = useState<Patient[]>([]);
   const [patientId, setPatientId] = useState("");
   const [sampleId, setSampleId] = useState("");
-  const [fileType, setFileType] = useState<"FASTQ" | "BAM">("FASTQ");
+  const [fileType, setFileType] = useState<"FASTQ" | "BAM" | "VCF">("FASTQ");
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -77,11 +77,12 @@ export default function SampleUploadModal({ open, onClose, onSuccess }: SampleUp
           <label className="mb-1 block text-sm text-slate-600">File type *</label>
           <select
             value={fileType}
-            onChange={(e) => setFileType(e.target.value as "FASTQ" | "BAM")}
+            onChange={(e) => setFileType(e.target.value as "FASTQ" | "BAM" | "VCF")}
             className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-500"
           >
             <option value="FASTQ">FASTQ</option>
             <option value="BAM">BAM</option>
+            <option value="VCF">VCF (research)</option>
           </select>
         </div>
         <div>
@@ -89,11 +90,16 @@ export default function SampleUploadModal({ open, onClose, onSuccess }: SampleUp
           <input
             type="file"
             required
-            accept=".fastq,.fq,.fastq.gz,.bam"
+            accept={fileType === "VCF" ? ".vcf,.vcf.gz" : ".fastq,.fq,.fastq.gz,.bam"}
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             className="w-full text-sm"
           />
         </div>
+        {fileType === "VCF" && (
+          <p className="text-sm text-slate-500">
+            Upload a single-sample VCF. Genotype research reports require production mode.
+          </p>
+        )}
         {error && <p className="text-sm text-rose-600">{error}</p>}
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" onClick={onClose} className="rounded-lg border border-slate-200 px-4 py-2 text-sm hover:bg-slate-50">

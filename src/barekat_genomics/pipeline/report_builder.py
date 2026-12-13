@@ -21,7 +21,9 @@ def validate_clinical_content(content: dict) -> dict:
 
     payload = dict(content or {})
     payload.setdefault("schema_version", CLINICAL_REPORT_SCHEMA_VERSION)
-    return ClinicalReportContent.model_validate(payload).model_dump(mode="json")
+    report = ClinicalReportContent.model_validate(payload)
+    exclude = {"vcf_research"} if report.vcf_research is None else None
+    return report.model_dump(mode="json", exclude=exclude)
 
 
 def build_clinical_report(

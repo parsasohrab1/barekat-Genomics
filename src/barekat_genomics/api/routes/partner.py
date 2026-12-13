@@ -12,7 +12,7 @@ from barekat_genomics.api.middleware.rate_limit import check_partner_rate
 from barekat_genomics.core.audit import client_ip, log_audit_event
 from barekat_genomics.core.database import get_db
 from barekat_genomics.pipeline.assay_config import ASSAY_TYPES, FILE_TYPES
-from barekat_genomics.pipeline.orchestrator import run_full_pipeline
+from barekat_genomics.pipeline.orchestrator import is_vcf_research_run, run_full_pipeline
 from barekat_genomics.schemas import PatientCreate, PatientResponse
 from barekat_genomics.services.api_key_service import ApiKeyService
 from barekat_genomics.services.patient_service import PatientService
@@ -121,6 +121,11 @@ def partner_run_pipeline(
     partner: PartnerContext = Depends(get_partner),
 ) -> dict:
     _require_scope(partner, "pipeline:run")
+    if is_vcf_research_run(body.file_type, body.assay_type, body.module_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Use the authenticated sample-upload workflow for VCF research reports.",
+        )
     chash = content_hash_for_path(body.file_path)
     cache_key = build_pipeline_cache_key(
         content_hash=chash,

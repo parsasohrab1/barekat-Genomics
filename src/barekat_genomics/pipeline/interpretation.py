@@ -1,6 +1,7 @@
 """Variant interpretation with official knowledge bases (PharmGKB, CPIC, ClinVar, gnomAD, dbSNP)."""
 
 from dataclasses import asdict, dataclass, field
+from threading import Lock
 
 from barekat_genomics.knowledge import get_knowledge_registry
 from barekat_genomics.knowledge.models import VariantKnowledge
@@ -40,10 +41,19 @@ class VariantInterpretation:
     guideline_drugs: list[str] = field(default_factory=list)
 
 
-_classifier = VariantClassifier()
+_classifier: VariantClassifier | None = None
+_classifier_lock = Lock()
 _registry = get_knowledge_registry()
 _cache = None
 _global_importance = None
+
+
+def _get_classifier() -> VariantClassifier:
+    global _classifier
+    with _classifier_lock:
+        if _classifier is None:
+            _classifier = VariantClassifier()
+        return _classifier
 
 
 def _annotation_cache():
@@ -55,11 +65,11 @@ def _annotation_cache():
     return _cache
 
 
-def _importance_map():
+def _importance_map(classifier: VariantClassifier):
     global _global_importance
     if _global_importance is None:
         _global_importance = load_global_importance(
-            _classifier.model_dir, _classifier.active_version
+            classifier.model_dir, classifier.active_version
         ) or {}
     return _global_importance
 
@@ -69,10 +79,11 @@ def interpret_variants(
     *,
     genome_build: str = "GRCh38",
 ) -> list[tuple[CalledVariant, VariantInterpretation]]:
-    model_version = _classifier.active_version or "v1"
+    classifier = _get_classifier()
+    model_version = classifier.active_version or "v1"
     cache = _annotation_cache()
     results = []
-    model = _classifier._models.get(model_version) or next(iter(_classifier._models.values()), None)
+    model = classifier._models.get(model_version) or next(iter(classifier._models.values()), None)
 
     for variant in variants:
         cached = cache.get(variant, genome_build=genome_build, model_version=model_version)
@@ -92,7 +103,7 @@ def interpret_variants(
         )
 
         fv = extract_features(variant, gene, kb)
-        ml_score, ml_confidence, model_ver = _classifier.predict(
+        ml_score, ml_confidence, model_ver = classifier.predict(
             fv, routing_key=variant.rs_id or f"{variant.chromosome}:{variant.position}"
         )
 
@@ -102,7 +113,7 @@ def interpret_variants(
                 explain = explain_prediction(
                     model,
                     fv.to_list(),
-                    global_importance=_importance_map() or None,
+                    global_importance=_importance_map(classifier) or None,
                 )
             except Exception:
                 explain = {"method": None, "top_features": []}

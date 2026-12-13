@@ -1,6 +1,7 @@
 """Pydantic schemas for the API."""
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -265,6 +266,21 @@ class ClinicalReportMetadata(BaseModel):
     pipeline_version: str | None = None
 
 
+class VcfGenotypeObservation(BaseModel):
+    chromosome: str
+    position: int = Field(ge=1)
+    variant_id: str | None = None
+    reference: str
+    alternate_alleles: list[str]
+    site_filter: str
+    genotype: str
+    genotype_status: Literal["reference", "alternate", "no_call"]
+
+
+class VcfResearchReport(BaseModel):
+    observations: list[VcfGenotypeObservation]
+
+
 class ClinicalReportContent(BaseModel):
     schema_version: str = "1.0"
     executive_summary: list[str] = []
@@ -274,6 +290,7 @@ class ClinicalReportContent(BaseModel):
     drug_interactions: list[DrugInteractionWarning] = []
     digital_signature: DigitalSignature | dict | None = None
     metadata: ClinicalReportMetadata | dict | None = None
+    vcf_research: VcfResearchReport | None = None
 
 
 class PlatformSettingsResponse(BaseModel):

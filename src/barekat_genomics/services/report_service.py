@@ -6,7 +6,11 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
 from barekat_genomics.core.rbac import Role, is_physician_role, is_privileged_role
-from barekat_genomics.core.review import REPORT_STATUS_COMPLETED, REPORT_STATUS_PENDING_FINAL
+from barekat_genomics.core.review import (
+    REPORT_STATUS_COMPLETED,
+    REPORT_STATUS_PENDING_FINAL,
+    REPORT_STATUS_RESEARCH,
+)
 from barekat_genomics.models.patient import Patient
 from barekat_genomics.models.pipeline import PipelineJob
 from barekat_genomics.models.report import GenomicReport
@@ -28,7 +32,7 @@ class ReportService:
         return self.db.query(GenomicReport).filter(GenomicReport.id == report_id).first()
 
     def get_clinical_content(self, report: GenomicReport, *, refresh: bool = False) -> dict:
-        if report.clinical_content and not refresh:
+        if report.clinical_content and (not refresh or report.status == REPORT_STATUS_RESEARCH):
             return validate_clinical_content(report.clinical_content)
 
         patient = self.db.query(Patient).filter(Patient.id == report.patient_id).first()

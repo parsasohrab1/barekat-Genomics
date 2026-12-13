@@ -90,7 +90,9 @@ export default function ReportsPage() {
                       ? "Awaiting geneticist"
                       : r.status === "pending_review"
                         ? "Ready for approval"
-                        : "Draft"}
+                        : r.status === "research"
+                          ? "Research use"
+                          : "Draft"}
                 </span>
               </div>
               <p className="mt-3 text-sm text-slate-600">{r.summary ?? "—"}</p>

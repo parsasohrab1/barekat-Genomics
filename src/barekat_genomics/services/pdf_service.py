@@ -73,9 +73,10 @@ def compute_report_signature(report_id: str, clinical_content: dict, approver_id
 
 
 class ClinicalReportPDF(FPDF):
-    def __init__(self, font_path: Path) -> None:
+    def __init__(self, font_path: Path, *, research: bool = False) -> None:
         super().__init__()
         self.font_path = font_path
+        self.research = research
         self._font_registered = False
 
     def _ensure_font(self) -> None:
@@ -93,7 +94,8 @@ class ClinicalReportPDF(FPDF):
         self.cell(0, 10, _shape_persian("barekat Genomics"), align="R")
         self.set_font("Clinical", size=9)
         self.set_xy(10, 18)
-        self.cell(0, 6, _shape_persian("Clinical Pharmacogenomic Report"), align="R")
+        title = "Research VCF Genotype Report" if self.research else "Clinical Pharmacogenomic Report"
+        self.cell(0, 6, _shape_persian(title), align="R")
         self.ln(22)
         self.set_text_color(30, 41, 59)
 
@@ -124,7 +126,8 @@ def generate_clinical_pdf(
             "or install fonts-noto-core on the system."
         )
 
-    pdf = ClinicalReportPDF(font_path)
+    research = clinical_content.get("vcf_research")
+    pdf = ClinicalReportPDF(font_path, research=research is not None)
     pdf.set_auto_page_break(auto=True, margin=20)
     pdf.add_page()
     pdf.set_font("Clinical", size=10)
@@ -141,6 +144,8 @@ def generate_clinical_pdf(
         align="R",
     )
     status_fa = "Final" if report_status == "completed" else "Pending approval"
+    if research is not None:
+        status_fa = "Research use"
     pdf.cell(0, 7, _shape_persian(f"Status: {status_fa}"), ln=True, align="R")
     schema_ver = clinical_content.get("schema_version", "1.0")
     pdf.cell(0, 7, _shape_persian(f"Report schema version: {schema_ver}"), ln=True, align="R")
@@ -159,6 +164,18 @@ def generate_clinical_pdf(
         _multi_line(pdf, sentence, h=7)
         pdf.ln(2)
     pdf.ln(4)
+
+    if research is not None:
+        for site in research["observations"]:
+            location = f"{site['chromosome']}:{site['position']}"
+            alt = ", ".join(site["alternate_alleles"]) or "."
+            _multi_line(
+                pdf,
+                f"{location}  REF {site['reference']}  ALT {alt}  GT {site['genotype']}  "
+                f"{site['genotype_status']}  FILTER {site['site_filter']}",
+                h=6,
+            )
+        return bytes(pdf.output())
 
     # High-priority variants table
     hp_variants = clinical_content.get("high_priority_variants", [])

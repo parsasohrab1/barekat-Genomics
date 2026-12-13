@@ -208,7 +208,9 @@ export default function ReportDetailPage() {
 
           ? "Ready for final approval"
 
-          : "Draft";
+          : report.status === "research"
+            ? "Research use"
+            : "Draft";
 
 
 
@@ -315,6 +317,43 @@ export default function ReportDetailPage() {
       </div>
 
 
+
+      {clinical?.vcf_research && (
+        <div className="stat-card">
+          <h3 className="mb-3 text-sm font-semibold text-slate-800">Input genotypes</h3>
+          <div className="max-h-96 overflow-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="sticky top-0 bg-slate-50 text-slate-600">
+                <tr>
+                  <th scope="col" className="p-2">Position</th>
+                  <th scope="col" className="p-2">REF / ALT</th>
+                  <th scope="col" className="p-2">GT</th>
+                  <th scope="col" className="p-2">Status</th>
+                  <th scope="col" className="p-2">Site filter</th>
+                </tr>
+              </thead>
+              <tbody>
+                {clinical.vcf_research.observations.map((site, i) => (
+                  <tr key={i} className="border-t border-slate-100">
+                    <td className="p-2">{site.chromosome}:{site.position}</td>
+                    <td className="break-all p-2">
+                      {site.reference} / {site.alternate_alleles.join(", ") || "—"}
+                    </td>
+                    <td className="p-2 font-mono">{site.genotype}</td>
+                    <td className="p-2">
+                      {site.genotype_status === "no_call" ? "No call" : site.genotype_status}
+                    </td>
+                    <td className="p-2">{site.site_filter}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {clinical.vcf_research.observations.length === 0 && (
+            <p className="p-2 text-sm text-slate-500">The VCF contains no site records.</p>
+          )}
+        </div>
+      )}
 
       {canReviewVariants && pendingVariants.length > 0 && (
 

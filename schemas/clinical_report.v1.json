@@ -28,6 +28,29 @@
         "ranked_markers": { "type": "array", "items": { "type": "object" } }
       }
     },
+    "vcf_research": {
+      "type": ["object", "null"],
+      "required": ["observations"],
+      "properties": {
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["chromosome", "position", "reference", "alternate_alleles", "site_filter", "genotype", "genotype_status"],
+            "properties": {
+              "chromosome": { "type": "string" },
+              "position": { "type": "integer", "minimum": 1 },
+              "variant_id": { "type": ["string", "null"] },
+              "reference": { "type": "string" },
+              "alternate_alleles": { "type": "array", "items": { "type": "string" } },
+              "site_filter": { "type": "string" },
+              "genotype": { "type": "string" },
+              "genotype_status": { "enum": ["reference", "alternate", "no_call"] }
+            }
+          }
+        }
+      }
+    },
     "drug_recommendations": { "type": "array", "items": { "type": "object" } },
     "drug_interactions": { "type": "array", "items": { "type": "object" } },
     "digital_signature": {

@@ -1,7 +1,10 @@
 """Processing pipeline execution service."""
 
 import uuid
+from contextlib import ExitStack
 from datetime import datetime, timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from sqlalchemy.orm import Session
 
@@ -10,15 +13,17 @@ from barekat_genomics.core.review import (
     ML_REVIEW_THRESHOLD,
     REPORT_STATUS_PENDING_FINAL,
     REPORT_STATUS_PENDING_GENETIC,
+    REPORT_STATUS_RESEARCH,
     VARIANT_REVIEW_APPROVED,
     VARIANT_REVIEW_PENDING,
 )
+from barekat_genomics.core.storage import get_storage
 from barekat_genomics.models.pipeline import PipelineJob
 from barekat_genomics.models.sample import SequencingSample
 from barekat_genomics.models.variant import Variant, VariantAnnotation
 from barekat_genomics.models.report import GenomicReport
 from barekat_genomics.modules.registry import DEFAULT_MODULE, get_module
-from barekat_genomics.pipeline.orchestrator import run_full_pipeline
+from barekat_genomics.pipeline.orchestrator import is_vcf_research_run, run_full_pipeline
 from barekat_genomics.pipeline.priority import resolve_priority
 from barekat_genomics.pipeline.runners import get_runner
 
@@ -124,7 +129,7 @@ class PipelineService:
             self.db.commit()
             self.db.refresh(job)
 
-        with track_pipeline(job.priority, job.backend) as outcome:
+        with track_pipeline(job.priority, job.backend) as outcome, ExitStack() as stack:
             job.status = "running"
             job.stage = "quality_control"
             job.started_at = datetime.now(timezone.utc)
@@ -150,13 +155,25 @@ class PipelineService:
                         if normal_result.success:
                             normal_interpretations = normal_result.interpretations
 
+                assay = sample.assay_type or "panel"
+                file_path = sample.storage_path
+                if file_path.startswith("s3://") and is_vcf_research_run(
+                    sample.file_type, assay, job.module,
+                ):
+                    bucket, _, key = file_path.removeprefix("s3://").partition("/")
+                    storage = get_storage()
+                    if bucket != storage.bucket or not key:
+                        raise ValueError("Invalid sample object location.")
+                    directory = Path(stack.enter_context(TemporaryDirectory()))
+                    file_path = str(storage.download_file(key, directory / "sample.vcf"))
+
                 result = run_full_pipeline(
-                    sample.storage_path,
+                    file_path,
                     sample.file_type,
                     sample.genome_build,
                     sample_label=sample.sample_id,
                     module_id=job.module,
-                    assay_type=getattr(sample, "assay_type", None) or "panel",
+                    assay_type=assay,
                     normal_interpretations=normal_interpretations,
                     on_stage=on_stage,
                 )
@@ -241,13 +258,19 @@ class PipelineService:
             job.stage = "interpretation"
             self.db.commit()
 
+            research = result.clinical_content.get("vcf_research") is not None
             report_status = (
                 REPORT_STATUS_PENDING_GENETIC if needs_genetic_review else REPORT_STATUS_PENDING_FINAL
             )
+            if research:
+                report_status = REPORT_STATUS_RESEARCH
             report = GenomicReport(
                 patient_id=sample.patient_id,
                 pipeline_job_id=job.id,
-                report_type=MODULE_REPORT_TYPE.get(job.module, "pharmacogenomic"),
+                report_type=(
+                    "vcf_research" if research
+                    else MODULE_REPORT_TYPE.get(job.module, "pharmacogenomic")
+                ),
                 status=report_status,
                 summary=result.report_summary,
                 drug_recommendations=result.drug_recommendations,

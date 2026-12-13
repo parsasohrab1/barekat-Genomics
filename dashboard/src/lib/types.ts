@@ -158,8 +158,20 @@ export interface DrugInteraction {
   recommendation_fa: string;
 }
 
+export interface VcfGenotypeObservation {
+  chromosome: string;
+  position: number;
+  variant_id: string | null;
+  reference: string;
+  alternate_alleles: string[];
+  site_filter: string;
+  genotype: string;
+  genotype_status: "reference" | "alternate" | "no_call";
+}
+
 export interface ClinicalReportContent {
   schema_version?: string;
+  vcf_research?: { observations: VcfGenotypeObservation[] } | null;
   executive_summary: string[];
   high_priority_variants: HighPriorityVariant[];
   biomarker_panel?: BiomarkerPanel | null;
