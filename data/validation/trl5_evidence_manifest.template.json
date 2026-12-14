@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "status": "not_yet_validated",
+  "notice": "Template only. Do not represent this file as evidence of TRL 5.",
+  "assessment_date": "2026-12-14",
+  "repository_commit": null,
+  "environment": {
+    "type": null,
+    "partner_organization_private_reference": null,
+    "workflow_owner_role": null,
+    "intended_use": null,
+    "protocol_version": null,
+    "witnessed_acceptance": false
+  },
+  "modules": {
+    "rare_disease": {"status": "blocked", "dataset_id": null, "dataset_sha256": null, "source_releases": [], "genome_build": null, "test_report": null, "reviewer_signoff": false},
+    "oncology": {"status": "blocked", "dataset_id": null, "dataset_sha256": null, "source_releases": [], "genome_build": null, "test_report": null, "reviewer_signoff": false},
+    "pharmacogenomics": {"status": "blocked", "dataset_id": null, "dataset_sha256": null, "source_releases": [], "genome_build": null, "test_report": null, "reviewer_signoff": false}
+  },
+  "shared_gates": {
+    "reproducible_deployment": false,
+    "provenance_and_checksums": false,
+    "end_to_end_workflow": false,
+    "security_and_privacy_review": false,
+    "reliability_and_recovery": false,
+    "human_review_audit": false
+  },
+  "metrics": {},
+  "deviations": [],
+  "signoff": {
+    "relevant_environment_owner": null,
+    "approval_date": null,
+    "report_reference_private": null
+  }
+}
