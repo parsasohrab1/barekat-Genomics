@@ -9,13 +9,16 @@ from barekat_genomics.core.config import get_settings
 
 settings = get_settings()
 
-engine = create_engine(
-    settings.database_url,
-    pool_pre_ping=True,
-    pool_size=10,
-    max_overflow=20,
-    echo=settings.debug,
-)
+engine_options = {
+    "pool_pre_ping": True,
+    "echo": settings.debug,
+}
+# QueuePool sizing options are not accepted by SQLite's in-memory
+# SingletonThreadPool. Keep production pool settings for server databases.
+if not settings.database_url.startswith("sqlite"):
+    engine_options.update(pool_size=10, max_overflow=20)
+
+engine = create_engine(settings.database_url, **engine_options)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
