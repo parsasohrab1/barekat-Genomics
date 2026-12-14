@@ -9,3 +9,7 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install numpy pytest
       - run: python -m pytest -q -o addopts= research/pgx_equity
+      - name: Generate integrated synthetic genomics fixtures
+        run: python scripts/generate_integrated_genomics_synthetic.py --samples 90
+      - name: Test integrated genomics fixtures
+        run: python -m pytest -q -o addopts= tests/test_integrated_genomics.py
