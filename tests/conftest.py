@@ -5,6 +5,7 @@ import uuid
 from pathlib import Path
 
 # before any application import
+os.environ.setdefault("DATABASE_URL", "sqlite://")
 os.environ.setdefault("AUTH_ENABLED", "false")
 os.environ.setdefault("PIPELINE_MODE", "simulated")
 os.environ.setdefault("ANNOTATION_CACHE_ENABLED", "false")
