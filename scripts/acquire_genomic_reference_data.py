@@ -18,11 +18,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "reference" / "public"
 SOURCES = {
-    "clinvar_grch38_vcf": {
-        "url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar.vcf.gz",
-        "file": "clinvar_grch38.vcf.gz",
+    "clinvar_variant_summary_2026_12": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/archive/variant_summary_2026-12.txt.gz",
+        "file": "variant_summary_2026-12.txt.gz",
         "domain": "NCBI ClinVar",
-        "purpose": "Public aggregate variant assertions; not patient-level data.",
+        "purpose": "Pinned December 2026 GRCh37/GRCh38 variant summary. Not patient-level data.",
     },
     "clingen_gene_validity": {
         "url": "https://search.clinicalgenome.org/kb/gene-validity/download",
@@ -41,6 +41,12 @@ SOURCES = {
         "file": "clinpgx_clinical_annotations.zip",
         "domain": "ClinPGx",
         "purpose": "Curated pharmacogenomic clinical annotations.",
+    },
+    "civic_evidence_2026_12_01": {
+        "url": "https://civicdb.org/downloads/01-Dec-2026/01-Dec-2026-ClinicalEvidenceSummaries.tsv",
+        "file": "01-Dec-2026-ClinicalEvidenceSummaries.tsv",
+        "domain": "CIViC",
+        "purpose": "Accepted clinical evidence summaries from the 01-Dec-2026 release.",
     },
 }
 

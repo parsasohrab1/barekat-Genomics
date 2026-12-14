@@ -1,0 +1,201 @@
+{
+  "created_at": "2026-12-14T02:46:12.384058+00:00",
+  "code_commit": "db312bcb711a902af43fd8078e0c7b23d4163766",
+  "environment": {
+    "type": "developer_workstation",
+    "relevant_clinical_environment": false,
+    "python": "3.10.1",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "laboratory_owner_acceptance": {
+    "status": "not_signed",
+    "reason": "No partner laboratory or clinical-center owner took part in this run. No signature was created."
+  },
+  "trl5_attained": false,
+  "modules": [
+    {
+      "module": "rare_disease",
+      "task": "clinvar_expert_panel_vs_clingen_support",
+      "claim_boundary": "analytical_concordance_not_diagnostic_performance",
+      "sources": [
+        "ClinVar",
+        "ClinGen",
+        "HPO"
+      ],
+      "counts": {
+        "tp": 12905,
+        "fp": 5729,
+        "tn": 51,
+        "fn": 69,
+        "pathogenic_genes": 179
+      },
+      "metrics": {
+        "precision": 0.6926,
+        "recall": 0.9947,
+        "f1": 0.8166,
+        "hpo_term_coverage": 0.8827
+      },
+      "example": {
+        "gene": "VWF",
+        "clingen_classification": "Definitive",
+        "clingen_supported": true,
+        "hpo_term_count": 81,
+        "sources": [
+          "ClinGen",
+          "HPO"
+        ]
+      }
+    },
+    {
+      "module": "oncology",
+      "task": "civic_heldout_direction_agreement",
+      "claim_boundary": "evidence_consistency_not_treatment_recommendation",
+      "sources": [
+        "CIViC"
+      ],
+      "split": "evidence_id % 10 < 3 held out; fixed before scoring",
+      "counts": {
+        "train_items": 2737,
+        "heldout_items": 1161,
+        "profiles_covered": 781,
+        "therapy_comparisons": 144,
+        "direction_agreements": 125
+      },
+      "metrics": {
+        "heldout_profile_coverage": 0.6727,
+        "therapy_direction_agreement": 0.8681
+      }
+    },
+    {
+      "module": "pharmacogenomics",
+      "task": "clinpgx_star_allele_vs_allele_catalog",
+      "claim_boundary": "catalog_concordance_not_prescribing_accuracy",
+      "sources": [
+        "ClinPGx",
+        "ClinPGx/PharmCAT allele catalog"
+      ],
+      "pharmvar_direct_download": "pharmvar.org get-download-file returned HTTP 500 on 2026-12-14; allele names come from the versioned PharmCAT/ClinPGx translation files",
+      "counts": {
+        "unique_star_mentions": 387,
+        "mentions_for_catalog_genes": 264,
+        "alleles_resolved": 253,
+        "annotations_cited": 264
+      },
+      "metrics": {
+        "allele_resolution_rate": 0.9583,
+        "annotation_citation_rate": 1.0
+      }
+    }
+  ],
+  "sources": [
+    {
+      "source": "NCBI ClinVar",
+      "release": "variant_summary_2026-12",
+      "url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/archive/variant_summary_2026-12.txt.gz",
+      "archived_at": "2026-12-03",
+      "id": "clinvar",
+      "file": "data/reference/public/variant_summary_2026-12.txt.gz",
+      "bytes": 458604222,
+      "sha256": "7d914c8f4bb038110e3a3f79ae6771459a0c4df5b457f72a484fd16cc0cbf647",
+      "status": "downloaded"
+    },
+    {
+      "source": "ClinGen",
+      "url": "https://search.clinicalgenome.org/kb/gene-validity/download",
+      "id": "clingen",
+      "file": "data/reference/public/clingen_gene_validity.csv",
+      "bytes": 1144859,
+      "sha256": "add30a4d82cda5e69c7f5b4d7141df51f36503a9180ee41d2c5820bca6ccff87",
+      "status": "downloaded",
+      "release": "2026-12-14\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\""
+    },
+    {
+      "source": "Human Phenotype Ontology",
+      "url": "https://purl.obolibrary.org/obo/hp/hpoa/phenotype_to_genes.txt",
+      "id": "hpo",
+      "file": "data/reference/public/hpo_phenotype_to_genes.txt",
+      "bytes": 67368166,
+      "sha256": "b49683b6cd3e89660367dc83367cee6fa32c55ce681dfbcc96f4b666f70463ab",
+      "status": "downloaded"
+    },
+    {
+      "source": "CIViC",
+      "release": "01-Dec-2026",
+      "url": "https://civicdb.org/downloads/01-Dec-2026/01-Dec-2026-ClinicalEvidenceSummaries.tsv",
+      "id": "civic",
+      "file": "data/reference/public/01-Dec-2026-ClinicalEvidenceSummaries.tsv",
+      "bytes": 4257293,
+      "sha256": "f0939052f19ee64154061ed6183a9cdc1e406a96db90fccce14fcddcda427d08",
+      "status": "downloaded"
+    },
+    {
+      "source": "ClinPGx",
+      "url": "https://api.clinpgx.org/v1/download/file/data/clinicalAnnotations.zip",
+      "id": "clinpgx",
+      "file": "data/reference/public/clinpgx_clinical_annotations.zip",
+      "bytes": 1231768,
+      "sha256": "9c6512c54f3c9321effacb11178fb2ae1c45fa3f1710f08c3c365ee7537ced07",
+      "status": "downloaded",
+      "release": "Created on 07/05/2025 at 00:31:06 PDT."
+    },
+    {
+      "id": "allele_catalog",
+      "source": "ClinPGx allele definitions packaged by PharmCAT",
+      "pharmcat_ref": "development",
+      "pharmvar_direct_download": "https://www.pharmvar.org/get-download-file returned HTTP 500 on 2026-12-14",
+      "versions": [
+        "2026-07-13-11-40"
+      ],
+      "files": [
+        "ABCG2_translation.json",
+        "CACNA1S_translation.json",
+        "CFTR_translation.json",
+        "CYP2B6_translation.json",
+        "CYP2C19_translation.json",
+        "CYP2C9_translation.json",
+        "CYP2D6_translation.json",
+        "CYP3A4_translation.json",
+        "CYP3A5_translation.json",
+        "CYP4F2_translation.json",
+        "DPYD_translation.json",
+        "F2_translation.json",
+        "F5_translation.json",
+        "G6PD_translation.json",
+        "IFNL3_translation.json",
+        "NAT2_translation.json",
+        "NUDT15_translation.json",
+        "RYR1_translation.json",
+        "SLCO1B1_translation.json",
+        "TPMT_translation.json",
+        "UGT1A1_translation.json",
+        "VKORC1_translation.json"
+      ],
+      "status": "downloaded",
+      "bytes": 6773120,
+      "sha256_by_file": {
+        "ABCG2_translation.json": "11c5e2306d516f30279725a1bb54cfb475bf32024c6bc15b5f8d62881e8dabbe",
+        "CACNA1S_translation.json": "c4952904aa760da8ee1b66594033434a32f9c6686b3c2425fb595a5c2b34727e",
+        "CFTR_translation.json": "5e8f9de527e0da5914fbf7fb4c83e75c9774750fd14dfcdc7c28cbdd54caf7d5",
+        "CYP2B6_translation.json": "b24442d3b08bd91bb9e768ab071900acf70ac2f1ea582c9ccc8ced336c62278e",
+        "CYP2C19_translation.json": "54896015c0874a40811a05d895a03a43139c495d4ebd162589d98d8543cfc873",
+        "CYP2C9_translation.json": "3e29e9e0ced94d1996323e9a91e217fac58eab4f2974d83778e9f96c2c66e798",
+        "CYP2D6_translation.json": "3b79842d14c588c1675cf47e980e5d39dab3cbddcd8fbd0597395da8fd9d0157",
+        "CYP3A4_translation.json": "9ecaa43b06ea82c26281214b7486cf33f3fe14f5770aec6ccffe841b702a6d96",
+        "CYP3A5_translation.json": "20b923d70528e036d432cbd5d3f68940443b9495c50d9d22ccf5b328acfe6915",
+        "CYP4F2_translation.json": "3618f21db9b475016c38614f031660b711b51989470b04fee94575a8e8ab00a0",
+        "DPYD_translation.json": "f6890bd14dda5787fd371830092f13856ac5935967e8d9a13a7d61b7dae1752f",
+        "F2_translation.json": "e8186d40e1b6957483da769e736267524c95d1a98d49e44e0acab8ea6f598169",
+        "F5_translation.json": "79e4ae4904ff8402f7da0009b771b620e97232f1db7273c09bce2713aabd7e80",
+        "G6PD_translation.json": "ec0d174d9e624e2482593ecd0a3168295e74188c58c57173b30897edf65f6bc7",
+        "IFNL3_translation.json": "ecbe99be4a76d785cbe5a634bc9fd34e024db55ffd20bde34418c5767b163639",
+        "NAT2_translation.json": "c2d4953e7c481c2c2eb8898afb41e5111f8bb96864c64d5daa6d99f8625517c7",
+        "NUDT15_translation.json": "30e95f2fa83a38ca440d7f6acb7e6033b8015bed58b58829e5279fab55e865c4",
+        "RYR1_translation.json": "c1046858ccb62ab878dbad5836801f35f1501e6992537cd67e379bf4625ed791",
+        "SLCO1B1_translation.json": "80b070ab59ff5a3d2927e9484881e55ea431eb796b47d42850dc566e3f72ffdb",
+        "TPMT_translation.json": "0b9bfb1ee3bf742ae69add7f07110b8a6906234a73ca0c5e0807a69a374d7b45",
+        "UGT1A1_translation.json": "20df50c11287e376eee40018f9e2aae8e26c18ceb3ebffdaf72d0a71b0556d6c",
+        "VKORC1_translation.json": "14743fce72292ea83529b7673b5e6db2a7104816e59f6d61540f85c429e202dd"
+      }
+    }
+  ]
+}

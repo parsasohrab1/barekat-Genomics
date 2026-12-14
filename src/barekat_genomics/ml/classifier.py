@@ -13,6 +13,14 @@ from barekat_genomics.ml.registry import ModelRegistry
 from barekat_genomics.ml.training import train_variant_classifier
 
 
+class _NeutralModel:
+    """Placeholder used only when no labeled knowledge table is available."""
+
+    def predict_proba(self, X):
+        rows = len(X)
+        return np.tile(np.array([0.5, 0.5], dtype=np.float32), (rows, 1))
+
+
 class VariantClassifier:
     """Variant classifier with an ensemble and A/B routing."""
 
@@ -32,6 +40,7 @@ class VariantClassifier:
         if self.registry.ab_test.enabled and self.registry.ab_test.challenger_version:
             versions.add(self.registry.ab_test.challenger_version)
 
+        self.degraded = False
         for ver in versions:
             if ver in self._models:
                 continue
@@ -47,13 +56,20 @@ class VariantClassifier:
         knowledge_dir = Path(get_settings().knowledge_dir) if get_settings().knowledge_dir else (
             Path(__file__).resolve().parents[3] / "data" / "reference" / "knowledge"
         )
-        trained, metrics, registry = train_variant_classifier(
-            knowledge_dir,
-            model_dir=self.model_dir,
-            version=version,
-            promote=True,
-            augment=True,
-        )
+        try:
+            trained, metrics, registry = train_variant_classifier(
+                knowledge_dir,
+                model_dir=self.model_dir,
+                version=version,
+                promote=True,
+                augment=True,
+            )
+        except ValueError:
+            # CI and fresh checkouts have no labeled knowledge tables.
+            # Importing the API must not crash; scores from this placeholder are not clinical.
+            self._models[version] = _NeutralModel()
+            self.degraded = True
+            return
         self.registry = registry
         self._models[version] = trained
         _ = metrics

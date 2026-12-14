@@ -17,3 +17,5 @@ jobs:
         run: python scripts/generate_integrated_genomics_synthetic.py --samples 90
       - name: Test integrated genomics fixtures
         run: python -m pytest -q -o addopts= tests/test_integrated_genomics.py
+      - name: Test versioned public reference connection
+        run: python -m pytest -q -o addopts= tests/test_public_reference_modules.py

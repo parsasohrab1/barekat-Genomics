@@ -19,7 +19,11 @@ venv/
 # Data & models
 /data/raw/
 /data/processed/
-/data/reference/
+/data/reference/*
+!/data/reference/excerpts/
+!/data/reference/public/
+/data/reference/public/*
+!/data/reference/public/manifest.json
 /data/models/
 *.bam
 *.fastq
