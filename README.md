@@ -85,4 +85,4 @@ docker compose up worker
 
 ## Articles
 
-See [docs/ARTICLE.md](docs/ARTICLE.md) for the article prepared from this product (in preparation) and [docs/TRL.md](docs/TRL.md) for its TRL 4 evidence.
+See [docs/ARTICLE.md](docs/ARTICLE.md) for the article prepared from this product (in preparation), [docs/TRL.md](docs/TRL.md) for the current evidence-based readiness assessment, and [docs/TRL5_VALIDATION_PROTOCOL.md](docs/TRL5_VALIDATION_PROTOCOL.md) for the validation gates required before claiming TRL 5. The integrated product is not currently demonstrated at TRL 5.
