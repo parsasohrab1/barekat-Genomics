@@ -1,1 +1,1 @@
-"""barekat-Genomics test suite."""
+"""Genomize test suite."""

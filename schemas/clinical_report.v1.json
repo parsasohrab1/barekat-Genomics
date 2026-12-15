@@ -1,4 +1,4 @@
-# Clinical Report JSON Schema v1 — barekat Genomics
+# Clinical Report JSON Schema v1 — Genomize
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://barekat.local/schemas/clinical_report.v1.json",

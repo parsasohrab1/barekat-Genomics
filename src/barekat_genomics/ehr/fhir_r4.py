@@ -256,7 +256,7 @@ def _organization_resource(ctx: EHRContext) -> dict:
     return {
         "resourceType": "Organization",
         "id": ctx.organization_id,
-        "name": "barekat Genomics",
+        "name": "Genomize",
         "type": [
             {
                 "coding": [

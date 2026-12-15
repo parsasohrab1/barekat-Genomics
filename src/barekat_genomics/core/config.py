@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     )
 
     # Application
-    app_name: str = "barekat-genomics"
+    app_name: str = "genomize"
     app_env: Literal["development", "staging", "production"] = "development"
     debug: bool = False
     api_prefix: str = "/api/v1"
@@ -34,8 +34,8 @@ class Settings(BaseSettings):
     s3_endpoint: str = "http://localhost:9000"
     s3_access_key: str = "barekat"
     s3_secret_key: str = "barekatsecret"
-    s3_bucket: str = "barekat-genomics"
-    s3_reference_bucket: str = "barekat-genomics-reference"
+    s3_bucket: str = "genomize"
+    s3_reference_bucket: str = "genomize-reference"
     s3_region: str = "us-east-1"
 
     # HIPAA / Security
@@ -77,7 +77,7 @@ class Settings(BaseSettings):
     # Kubernetes
     kubernetes_namespace: str = "barekat"
     kubernetes_job_template: str = "k8s/pipeline-job.yaml"
-    kubernetes_worker_image: str = "barekat-genomics-worker:latest"
+    kubernetes_worker_image: str = "genomize-worker:latest"
 
     # AWS Batch
     aws_region: str = "eu-central-1"
@@ -93,7 +93,7 @@ class Settings(BaseSettings):
     variant_classifier_model: str = "variant_classifier_v1.pkl"
 
     # EHR Integration
-    ehr_fhir_organization_id: str = "barekat-genomics"
+    ehr_fhir_organization_id: str = "genomize"
     ehr_hl7_sending_facility: str = "BAREKAT"
     ehr_hl7_receiving_facility: str = "HIS"
     ehr_connector_timeout: int = 30

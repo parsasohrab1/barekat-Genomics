@@ -38,7 +38,7 @@ export default function LoginPage() {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600">
             <Activity className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-xl font-bold text-slate-800">barekat Genomics</h1>
+          <h1 className="text-xl font-bold text-slate-800">Genomize</h1>
           <p className="text-sm text-slate-500">Sign in to the genomics platform</p>
         </div>
 

@@ -1,4 +1,4 @@
-# barekat Genomics — Snakemake workflow (alternative to Nextflow)
+# Genomize — Snakemake workflow (alternative to Nextflow)
 # Usage: snakemake -j 4 --config input=/path/to/sample.bam file_type=BAM job_id=abc123
 
 import json

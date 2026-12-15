@@ -1,4 +1,4 @@
-"""Incremental diagnostic modules of barekat Genomics."""
+"""Incremental diagnostic modules of Genomize."""
 
 from barekat_genomics.modules.registry import GenomicsModule, get_module, list_modules
 

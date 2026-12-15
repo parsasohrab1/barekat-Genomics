@@ -1,6 +1,6 @@
 # Knowledge Asset / IP Register
 
-Register of knowledge assets of the barekat Genomics platform for patent readiness and intellectual property.
+Register of knowledge assets of the Genomize platform for patent readiness and intellectual property.
 
 Live API: `GET /api/v1/knowledge-assets`
 

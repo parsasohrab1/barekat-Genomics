@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download public reference datasets used by Barekat Genomics.
+"""Download public reference datasets used by Genomize.
 
 No patient-level data is downloaded. Files are stored under data/reference/public
 and accompanied by a provenance manifest. Review each source's terms before use.

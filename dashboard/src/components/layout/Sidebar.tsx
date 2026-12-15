@@ -49,7 +49,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
         </div>
         {!collapsed && (
           <div className="overflow-hidden">
-            <p className="truncate text-sm font-bold text-white">barekat Genomics</p>
+            <p className="truncate text-sm font-bold text-white">Genomize</p>
             <p className="truncate text-[10px] text-slate-400">Genomics platform</p>
           </div>
         )}

@@ -76,7 +76,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
 
           <h1 className="text-lg font-bold text-slate-800">{title}</h1>
 
-          <p className="text-xs text-slate-400">barekat Genomics Platform</p>
+          <p className="text-xs text-slate-400">Genomize Platform</p>
 
         </div>
 

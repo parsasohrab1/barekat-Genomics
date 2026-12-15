@@ -31,7 +31,7 @@ class TajhizConnector(EHRConnector):
             "externalPatientId": ctx.patient_external_id,
             "reportId": ctx.report_id,
             "format": fmt,
-            "source": "barekat-genomics",
+            "source": "genomize",
             "payload": payload if fmt == "json" else None,
             "fhirBundle": payload if fmt == "fhir" else None,
             "hl7Message": payload if fmt == "hl7" else None,

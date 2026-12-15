@@ -1,6 +1,6 @@
 """Regulatory compliance checklist (GDPR-like / Ministry of Health / HIPAA).
 
-This document describes the relative readiness of the barekat Genomics platform.
+This document describes the relative readiness of the Genomize platform.
 The live status is also available from the API:
 
   GET /api/v1/compliance/checklist

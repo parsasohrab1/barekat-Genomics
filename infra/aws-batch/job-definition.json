@@ -1,9 +1,9 @@
 {
-  "jobDefinitionName": "barekat-genomics-pipeline",
+  "jobDefinitionName": "genomize-pipeline",
   "type": "container",
   "platformCapabilities": ["EC2"],
   "containerProperties": {
-    "image": "barekat-genomics-worker:latest",
+    "image": "genomize-worker:latest",
     "vcpus": 4,
     "memory": 8192,
     "jobRoleArn": "arn:aws:iam::ACCOUNT:role/barekat-batch-job-role",
@@ -35,5 +35,5 @@
   },
   "retryStrategy": { "attempts": 2 },
   "timeout": { "attemptDurationSeconds": 14400 },
-  "tags": { "project": "barekat-genomics" }
+  "tags": { "project": "genomize" }
 }

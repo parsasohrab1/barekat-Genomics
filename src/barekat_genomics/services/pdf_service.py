@@ -90,7 +90,7 @@ class ClinicalReportPDF(FPDF):
         self.set_text_color(255, 255, 255)
         self.set_font("Clinical", size=16)
         self.set_xy(10, 8)
-        self.cell(0, 10, _shape_persian("barekat Genomics"), align="R")
+        self.cell(0, 10, _shape_persian("Genomize"), align="R")
         self.set_font("Clinical", size=9)
         self.set_xy(10, 18)
         self.cell(0, 6, _shape_persian("Clinical Pharmacogenomic Report"), align="R")
@@ -103,7 +103,7 @@ class ClinicalReportPDF(FPDF):
         self.set_text_color(100, 116, 139)
         self.cell(0, 5, _shape_persian(f"Page {self.page_no()}"), align="C")
         self.ln(4)
-        self.cell(0, 5, "barekat Genomics Platform — Confidential PHI", align="C")
+        self.cell(0, 5, "Genomize Platform — Confidential PHI", align="C")
 
 
 def generate_clinical_pdf(

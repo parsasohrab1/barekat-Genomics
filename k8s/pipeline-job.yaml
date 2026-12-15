@@ -4,7 +4,7 @@ metadata:
   name: {{JOB_NAME}}
   namespace: {{NAMESPACE}}
   labels:
-    app: barekat-genomics
+    app: genomize
     priority: {{PRIORITY}}
 spec:
   backoffLimit: 2

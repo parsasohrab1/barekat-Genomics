@@ -2,14 +2,14 @@
 
 Revised files for the incomplete Cell Reports Methods submission and for the Molecular Genetics and Genomics funding check on the same title.
 
-- `barekat-Genomics.docx` is the file to upload.
+- `Genomize.docx` is the file to upload.
 - `MANUSCRIPT.md` is the same text.
 - `COVER_LETTER.txt` is for the editor-only cover letter in Editorial Manager.
 
 What changed relative to the previous draft:
 
 - Funding Declaration: this research received no specific grant.
-- Declaration of interests, author contributions, lead contact, and data and code availability were added. Code: https://github.com/parsasohrab1/barekat-Genomics
+- Declaration of interests, author contributions, lead contact, and data and code availability were added. Code: https://github.com/parsasohrab1/Genomize
 - Venue line set to Cell Reports Methods.
 - HLA-B*57:01 notation corrected.
 - Claims aligned with the worker: single-sample VCF mode (not GVCF), MarkDuplicates yes, BQSR and VQSR no, reference bundle mounted rather than baked into the image, no acknowledgement gate on export.

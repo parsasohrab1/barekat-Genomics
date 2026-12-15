@@ -1,11 +1,11 @@
-# Technology Readiness Assessment — Barekat Genomics
+# Technology Readiness Assessment — Genomize
 
 **Assessment date:** 2026-12-14  
 **Assessment basis:** repository evidence on the `main` branch. This is an engineering evidence review, not a certification or regulatory determination.
 
 ## Executive determination
 
-**The integrated Barekat Genomics product is not yet demonstrated at TRL 5.** The repository contains substantial software components, APIs, pipeline code, a dashboard, knowledge-base loaders, module routing, synthetic fixtures, and automated tests. However, the available evidence does not demonstrate an integrated prototype validated in a relevant laboratory/clinical-partner environment.
+**The integrated Genomize product is not yet demonstrated at TRL 5.** The repository contains substantial software components, APIs, pipeline code, a dashboard, knowledge-base loaders, module routing, synthetic fixtures, and automated tests. However, the available evidence does not demonstrate an integrated prototype validated in a relevant laboratory/clinical-partner environment.
 
 A code-complete feature, passing unit test, synthetic benchmark, or GitHub Actions run is not by itself evidence of TRL 5.
 

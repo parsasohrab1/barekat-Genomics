@@ -1,5 +1,5 @@
 [project]
-name = "barekat-genomics"
+name = "genomize"
 version = "0.1.0"
 description = "Genomic and pharmacogenomic data analysis platform"
 readme = "README.md"

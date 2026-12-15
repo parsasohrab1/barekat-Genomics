@@ -19,7 +19,7 @@ class EHRContext:
     variants: list
     drug_recommendations: dict | None
     issued_at: datetime
-    organization_id: str = "barekat-genomics"
+    organization_id: str = "genomize"
     genome_build: str = "GRCh38"
 
 

@@ -1,4 +1,4 @@
-# Barekat Genomics — Integrated AI Development Plan
+# Genomize — Integrated AI Development Plan
 
 **Scope:** rare/inherited disease variant prioritization, somatic oncology interpretation, and pharmacogenomics (PGx).  
 **Current repository baseline:** existing FASTQ/BAM pipeline, variant interpretation, CPIC knowledge integration, ML utilities, synthetic-data generator, API, dashboard, RBAC, and tests. This work extends those components; it does not claim that all three clinical modules are already validated.

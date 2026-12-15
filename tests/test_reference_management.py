@@ -50,7 +50,7 @@ def ref_env(tmp_path, monkeypatch):
     monkeypatch.setenv("KNOWN_SITES_VCF", str(dest / "known-sites" / "dbsnp.vcf.gz"))
     monkeypatch.setenv("REFERENCE_REQUIRE_DICT", "true")
     monkeypatch.setenv("REFERENCE_REQUIRE_KNOWN_SITES", "false")
-    monkeypatch.setenv("S3_REFERENCE_BUCKET", "barekat-genomics-reference")
+    monkeypatch.setenv("S3_REFERENCE_BUCKET", "genomize-reference")
     get_settings.cache_clear()
     yield {"src": src, "dest": dest}
     get_settings.cache_clear()
@@ -76,7 +76,7 @@ def test_install_local_produces_valid_reference(ref_env):
     validation = result["validation"]
     assert validation["overall"] == "PASS"
     assert validation["ready"] is True
-    assert validation["minio_bucket"] == "barekat-genomics-reference"
+    assert validation["minio_bucket"] == "genomize-reference"
     assert "genomes/GRCh38" in validation["minio_prefix"]
 
 
@@ -125,4 +125,4 @@ def test_reference_status_api_includes_bucket(client, ref_env, monkeypatch):
     body = resp.json()
     assert "overall" in body
     assert "minio_bucket" in body
-    assert body["minio_bucket"] == "barekat-genomics-reference"
+    assert body["minio_bucket"] == "genomize-reference"

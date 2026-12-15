@@ -1,7 +1,7 @@
 #!/usr/bin/env nextflow
 
 /*
- * barekat Genomics — reproducible pharmacogenomic pipeline
+ * Genomize — reproducible pharmacogenomic pipeline
  * QC → alignment (FASTQ) → variant calling → interpretation → report JSON
  */
 

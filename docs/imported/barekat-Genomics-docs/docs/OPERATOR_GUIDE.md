@@ -1,4 +1,4 @@
-# Lab Operator Guide — barekat Genomics
+# Lab Operator Guide — Genomize
 
 This guide is for the lab operator and system administrator so they can move a sample from registration to report without development knowledge.
 

@@ -1,4 +1,4 @@
-"""Tests for barekat-genomics."""
+"""Tests for genomize."""
 
 import pytest
 

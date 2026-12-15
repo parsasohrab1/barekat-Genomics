@@ -306,7 +306,7 @@ def main() -> None:
 
     sys.stdout.reconfigure(encoding="utf-8")
 
-    parser = argparse.ArgumentParser(description="Generate synthetic data for barekat Genomics")
+    parser = argparse.ArgumentParser(description="Generate synthetic data for Genomize")
     parser.add_argument(
         "--mode",
         choices=["all", "full", "benchmark", "training"],

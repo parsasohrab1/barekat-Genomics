@@ -1,4 +1,4 @@
-# TRL 5 Validation Protocol — Barekat Genomics
+# TRL 5 Validation Protocol — Genomize
 
 ## 1. Purpose
 
