@@ -1,4 +1,4 @@
-# barekat-Genomics
+# MYGEN
 
 Genomic and pharmacogenomic data analysis platform for identifying biomarkers and predicting drug response.
 

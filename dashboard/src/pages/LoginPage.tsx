@@ -38,7 +38,7 @@ export default function LoginPage() {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600">
             <Activity className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-xl font-bold text-slate-800">barekat Genomics</h1>
+          <h1 className="text-xl font-bold text-slate-800">MYGEN</h1>
           <p className="text-sm text-slate-500">Sign in to the genomics platform</p>
         </div>
 
@@ -51,7 +51,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
-              placeholder="user@barekat.local"
+              placeholder="admin@mygen.local"
               dir="ltr"
             />
           </div>
@@ -80,11 +80,8 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-6 rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
-          <p className="font-medium text-slate-600">Sample users:</p>
-          <p className="mt-1" dir="ltr">clinician@barekat.local / clinician123</p>
-          <p dir="ltr">geneticist@barekat.local / geneticist123</p>
-          <p dir="ltr">lab@barekat.local / labtech123</p>
-          <p dir="ltr">admin@barekat.local / admin123</p>
+          <p className="font-medium text-slate-600">Example login</p>
+          <p className="mt-1" dir="ltr">admin@mygen.local / admin123</p>
         </div>
       </div>
     </div>

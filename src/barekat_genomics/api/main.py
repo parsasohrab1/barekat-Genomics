@@ -56,7 +56,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
 
     app = FastAPI(
-        title="barekat-Genomics",
+        title="MYGEN",
         description="Genomic and pharmacogenomic data analysis platform",
         version=__version__,
         lifespan=lifespan,
