@@ -11,6 +11,7 @@ jobs:
     env:
       COMPOSE_FILE: docker-compose.staging.yml:docker-compose.staging.ci.yml
       STAGING_SMOKE_BROWSER_CHANNEL: chrome
+      STAGING_SMOKE_EVIDENCE_FILE: staging-evidence/pgx-smoke.json
       STAGING_SMOKE_REFERENCE_FILE: data/smoke-knowledge/dbsnp.tsv
       STAGING_SMOKE_EMAIL: admin@barekat.local
       STAGING_SMOKE_PASSWORD: admin123
@@ -53,7 +54,25 @@ jobs:
           done
           docker compose exec -T api python - < scripts/seed_users.py
       - name: Run simulated PGx browser smoke test
-        run: python scripts/smoke_staging_pgx.py
+        run: |
+          STAGING_SMOKE_COMMIT="$(git rev-parse HEAD)"
+          STAGING_SMOKE_CONTAINER_IMAGES="$(
+            set -e
+            for service in api worker postgres redis minio; do
+              container="$(docker compose ps -q "$service")"
+              image="$(docker inspect --format '{{.Image}}' "$container")"
+              printf '%s=%s\n' "$service" "$image"
+            done
+          )"
+          export STAGING_SMOKE_COMMIT STAGING_SMOKE_CONTAINER_IMAGES
+          python scripts/smoke_staging_pgx.py
+      - name: Upload synthetic PGx smoke evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: pgx-staging-smoke-evidence
+          path: staging-evidence/pgx-smoke.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Print staging logs on failure
         if: failure()
         run: docker compose logs --no-color --tail=100
