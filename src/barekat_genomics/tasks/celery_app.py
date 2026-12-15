@@ -17,6 +17,7 @@ celery_app = Celery(
 default_exchange = Exchange("barekat", type="direct")
 
 celery_app.conf.update(
+    imports=("barekat_genomics.tasks.pipeline_tasks",),
     task_serializer="json",
     accept_content=["json"],
     result_serializer="json",
@@ -40,5 +41,3 @@ celery_app.conf.update(
         },
     },
 )
-
-celery_app.autodiscover_tasks(["barekat_genomics.tasks"])
