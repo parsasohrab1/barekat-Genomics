@@ -1,7 +1,8 @@
 const ASSETS=__ASSETS__;
-const jobs=["completed","running","pending","completed","failed"].map((status,i)=>({id:"00000000-0000-4000-8000-00000000010"+i,sample_id:"00000000-0000-4000-8000-00000000020"+i,sample_label:"DEMO-"+(i+1),module:"pharmacogenomics",stage:status==="completed"?"complete":status,status,qc_metrics:null,error_message:null,started_at:null,completed_at:null,created_at:"2026-12-0"+(i+1)+"T10:00:00Z"}));
-const reports=[0,1].map(i=>({id:"00000000-0000-4000-8000-00000000030"+i,patient_id:"00000000-0000-4000-8000-00000000040"+i,report_type:"demo",status:"completed",summary:"Synthetic demonstration record",drug_recommendations:null,clinical_content:null,variant_summary:null,created_at:"2026-12-0"+(i+1)+"T11:00:00Z",finalized_at:null}));
-const patients=Array.from({length:5},(_,i)=>({id:"00000000-0000-4000-8000-00000000040"+i,external_id:"DEMO-"+(i+1),age:null,gender:null,ehr_patient_id:null,created_at:"2026-12-01T10:00:00Z"}));
+const ago=(days)=>new Date(Date.now()-days*86400000).toISOString();
+const jobs=["completed","running","pending","completed","failed"].map((status,i)=>({id:"00000000-0000-4000-8000-00000000010"+i,sample_id:"00000000-0000-4000-8000-00000000020"+i,sample_label:"DEMO-"+(i+1),module:"pharmacogenomics",stage:status==="completed"?"complete":status,status,qc_metrics:null,error_message:null,started_at:null,completed_at:null,created_at:ago(5-i)}));
+const reports=[0,1].map(i=>({id:"00000000-0000-4000-8000-00000000030"+i,patient_id:"00000000-0000-4000-8000-00000000040"+i,report_type:"demo",status:"completed",summary:"Synthetic demonstration record",drug_recommendations:null,clinical_content:null,variant_summary:null,created_at:ago(3-i),finalized_at:null}));
+const patients=Array.from({length:5},(_,i)=>({id:"00000000-0000-4000-8000-00000000040"+i,external_id:"DEMO-"+(i+1),age:null,gender:null,ehr_patient_id:null,created_at:ago(5)}));
 const samples=patients.map((p,i)=>({id:"00000000-0000-4000-8000-00000000020"+i,patient_id:p.id,patient_external_id:p.external_id,sample_id:"DEMO-"+(i+1),file_type:"VCF",status:"uploaded",genome_build:"GRCh38",created_at:p.created_at}));
 const user={id:"00000000-0000-4000-8000-000000000001",email:"admin@mygen.local",full_name:"MYGEN Demo",role:"admin",is_active:true};
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -18,6 +19,29 @@ export default {async fetch(req){
   if(req.headers.get("Authorization")!=="Bearer public-demo")return json({detail:"Demo sign-in required"},401);
   if(req.method!=="GET")return json({detail:"Read-only demo. Clinical operations are disabled."},403);
   if(p==="/api/v1/auth/me")return json(user);
+  if(p==="/api/v1/dashboard/analytics"){
+   const days=Number(u.searchParams.get("days")||30);
+   const term=(u.searchParams.get("search")||"").trim().toLowerCase();
+   if(![7,30,90].includes(days)||term.length>100)return json({detail:"Invalid filter"},422);
+   const end=new Date();end.setUTCHours(24,0,0,0);
+   const start=new Date(end.getTime()-days*86400000);
+   const within=x=>new Date(x.created_at)>=start && new Date(x.created_at)<end;
+   const j=jobs.filter(within),r=reports.filter(within),s=samples.filter(within);
+   const series=Array.from({length:days},(_,i)=>{
+    const date=new Date(start.getTime()+i*86400000).toISOString().slice(0,10);
+    const count=rows=>rows.filter(x=>x.created_at.slice(0,10)===date).length;
+    return {date,samples:count(s),reports:count(r),jobs:count(j)};
+   });
+   const activity=[
+    ...j.map(x=>({id:x.id,kind:"pipeline",title:"Pipeline "+x.sample_label,status:x.status,date:x.created_at})),
+    ...r.map(x=>({id:x.id,kind:"report",title:"Report "+x.report_type,status:x.status,date:x.created_at}))
+   ].filter(x=>(x.title+" "+x.status).toLowerCase().includes(term)).sort((a,b)=>b.date.localeCompare(a.date));
+   const statuses={};for(const x of j)statuses[x.status]=(statuses[x.status]||0)+1;
+   return json({days,timezone:"UTC",start:start.toISOString(),end:end.toISOString(),
+    counts:{total_patients:patients.filter(within).length,total_samples:s.length,active_pipelines:j.filter(x=>["pending","running"].includes(x.status)).length,completed_reports:r.filter(x=>x.status==="completed").length,variants_detected:0,drug_recommendations:0},
+    series,pipeline_status:Object.entries(statuses).map(([status,count])=>({status,count})),activity});
+  }
+
   if(p==="/api/v1/dashboard/stats")return json({total_patients:5,total_samples:5,active_pipelines:2,completed_reports:2,variants_detected:0,drug_recommendations:0});
   if(p==="/api/v1/patients/")return json(patients);
   if(p==="/api/v1/samples/")return json(samples);

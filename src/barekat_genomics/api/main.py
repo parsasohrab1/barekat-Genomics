@@ -33,6 +33,7 @@ from barekat_genomics.api.routes import (
     knowledge_assets,
     integrations,
 )
+from barekat_genomics.api.routes import dashboard_analytics
 from barekat_genomics.core.config import get_settings
 from barekat_genomics.core.observability import setup_observability
 from barekat_genomics.core.observability.metrics import init_app_info
@@ -91,6 +92,7 @@ def create_app() -> FastAPI:
     app.include_router(reports.router, prefix=prefix, tags=["Reports"])
     app.include_router(ehr.router, prefix=prefix, tags=["EHR Integration"])
     app.include_router(dashboard.router, prefix=prefix, tags=["Dashboard"])
+    app.include_router(dashboard_analytics.router, prefix=prefix, tags=["Dashboard"])
     app.include_router(variants.router, prefix=prefix, tags=["Variants"])
     app.include_router(audit.router, prefix=prefix, tags=["Audit"])
     app.include_router(settings_routes.router, prefix=prefix, tags=["Settings"])

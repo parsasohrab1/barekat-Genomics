@@ -176,3 +176,26 @@ def test_cache_keys_are_separate_per_organization(tenants):
                 genome_build="GRCh38", module_id="pgx")
     assert build_pipeline_cache_key(**args, organization_id=first.id) != \
         build_pipeline_cache_key(**args, organization_id=second.id)
+
+
+def test_dashboard_analytics_time_search_and_tenant_scope(client, db_session, tenants):
+    from datetime import datetime, timedelta, timezone
+
+    _, _, _, _, records, headers, _ = tenants
+    own_job = records[0][2]
+    own_job.created_at = datetime.now(timezone.utc) - timedelta(days=12)
+    db_session.commit()
+    seven = client.get("/api/v1/dashboard/analytics?days=7", headers=headers)
+    assert seven.status_code == 200, seven.text
+    data = seven.json()
+    assert len(data["series"]) == 7
+    assert data["pipeline_status"] == []
+    assert all(x["id"] != str(records[1][4].id) for x in data["activity"])
+    thirty = client.get("/api/v1/dashboard/analytics?days=30&search=sample-default", headers=headers)
+    assert thirty.status_code == 200, thirty.text
+    assert [a["id"] for a in thirty.json()["activity"]] == [str(own_job.id)]
+    assert sum(d["jobs"] for d in thirty.json()["series"]) == 1
+    assert client.get("/api/v1/dashboard/analytics?days=8", headers=headers).status_code == 422
+    literal = client.get("/api/v1/dashboard/analytics?days=30&search=%25", headers=headers)
+    assert literal.status_code == 200
+    assert literal.json()["activity"] == []

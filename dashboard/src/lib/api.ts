@@ -423,3 +423,19 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
 export { ApiClientError };
 
 
+
+export interface DashboardAnalytics {
+  days: number;
+  timezone: string;
+  start: string;
+  end: string;
+  counts: DashboardStats;
+  series: { date: string; samples: number; reports: number; jobs: number }[];
+  pipeline_status: { status: string; count: number }[];
+  activity: { id: string; kind: "pipeline" | "report"; title: string; status: string; date: string }[];
+}
+
+export function getDashboardAnalytics(days: 7 | 30 | 90, search = ""): Promise<DashboardAnalytics> {
+  const params = new URLSearchParams({ days: String(days), search });
+  return request<DashboardAnalytics>(`${API_BASE}/dashboard/analytics?${params}`);
+}
