@@ -45,9 +45,11 @@ class PatientService:
         organization_id: uuid.UUID | None,
         assigned_clinician_id: uuid.UUID | None = None,
     ) -> tuple[Patient, bool]:
-        q = self.db.query(Patient).filter(Patient.external_id == external_id)
-        if organization_id is not None:
-            q = q.filter(Patient.organization_id == organization_id)
+        if organization_id is None:
+            raise ValueError("Organization required")
+        q = self.db.query(Patient).filter(
+            Patient.external_id == external_id, Patient.organization_id == organization_id
+        )
         patient = q.first()
         created = False
         if patient is None:
@@ -90,8 +92,9 @@ class PatientService:
         organization_id: uuid.UUID | None = None,
     ) -> list[Patient]:
         query = self.db.query(Patient)
-        if organization_id is not None:
-            query = query.filter(Patient.organization_id == organization_id)
+        if organization_id is None:
+            return []
+        query = query.filter(Patient.organization_id == organization_id)
         if not is_privileged_role(role):
             query = query.filter(Patient.assigned_clinician_id == user_id)
         return query.offset(skip).limit(limit).all()

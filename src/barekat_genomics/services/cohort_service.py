@@ -59,7 +59,11 @@ class CohortService:
         description: str | None = None,
         organization_id: uuid.UUID | None = None,
     ) -> Cohort:
-        existing = self.db.query(Cohort).filter(Cohort.code == code).first()
+        if organization_id is None:
+            raise ValueError("Organization required")
+        existing = self.db.query(Cohort).filter(
+            Cohort.code == code, Cohort.organization_id == organization_id
+        ).first()
         if existing:
             raise ValueError(f"Duplicate cohort: {code}")
         cohort = Cohort(
@@ -80,14 +84,19 @@ class CohortService:
         self, organization_id: uuid.UUID | None = None, population: str | None = None
     ) -> list[Cohort]:
         q = self.db.query(Cohort)
-        if organization_id is not None:
-            q = q.filter(Cohort.organization_id == organization_id)
+        if organization_id is None:
+            return []
+        q = q.filter(Cohort.organization_id == organization_id)
         if population:
             q = q.filter(Cohort.population == population)
         return q.order_by(Cohort.created_at.desc()).all()
 
-    def get(self, cohort_id: uuid.UUID) -> Cohort | None:
-        return self.db.query(Cohort).filter(Cohort.id == cohort_id).first()
+    def get(self, cohort_id: uuid.UUID, organization_id: uuid.UUID | None = None) -> Cohort | None:
+        if organization_id is None:
+            return None
+        return self.db.query(Cohort).filter(
+            Cohort.id == cohort_id, Cohort.organization_id == organization_id
+        ).first()
 
     def add_sample(self, cohort_id: uuid.UUID, sample_id: uuid.UUID) -> CohortMember:
         sample = self.db.query(SequencingSample).filter(SequencingSample.id == sample_id).first()
@@ -118,12 +127,18 @@ class CohortService:
         - Enrichment relative to the Iranian AF
         - Share of variants with high clinical significance
         """
-        cohort = self.get(cohort_id)
+        cohort = self.db.query(Cohort).filter(Cohort.id == cohort_id).first()
         if not cohort:
             raise ValueError("Cohort not found")
 
         members = self.db.query(CohortMember).filter(CohortMember.cohort_id == cohort_id).all()
-        sample_ids = [m.sample_id for m in members]
+        sample_ids = [
+            row[0] for row in self.db.query(SequencingSample.id)
+            .join(Patient, SequencingSample.patient_id == Patient.id)
+            .filter(SequencingSample.id.in_([m.sample_id for m in members]),
+                    Patient.organization_id == cohort.organization_id)
+            .all()
+        ] if cohort.organization_id else []
         n_samples = len(sample_ids)
         if n_samples == 0:
             return {

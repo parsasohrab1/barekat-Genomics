@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from barekat_genomics.api.access import organization_id
 from barekat_genomics.api.deps import CurrentUser, require_permission
 from barekat_genomics.core.database import get_db
 from barekat_genomics.core.rbac import Permission
@@ -21,6 +22,7 @@ def list_audit_logs(
 ) -> list[AuditLogResponse]:
     logs = (
         db.query(AuditLog)
+        .filter(AuditLog.organization_id == organization_id(user))
         .order_by(AuditLog.created_at.desc())
         .offset(skip)
         .limit(limit)

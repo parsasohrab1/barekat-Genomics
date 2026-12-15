@@ -45,6 +45,7 @@ def create_patient(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="create_patient",
         resource_type="patient",
         resource_id=str(patient.id),
@@ -87,6 +88,7 @@ def get_patient(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="view_patient",
         resource_type="patient",
         resource_id=str(patient_id),

@@ -76,7 +76,7 @@ class TestPhase4PartnerAPI:
         assert health.status_code == 200
         assert "VCF" in health.json()["supported_file_types"]
 
-    def test_partner_pipeline_with_cache(self, client, tmp_path):
+    def test_partner_pipeline_with_cache(self, client, tmp_path, db_session):
         key_res = client.post(
             "/api/v1/integrations/api-keys",
             json={"name": "lab-cache", "scopes": "pipeline:run,samples:write"},
@@ -84,6 +84,17 @@ class TestPhase4PartnerAPI:
         raw = key_res.json()["api_key"]
         vcf = tmp_path / "partner.vcf"
         vcf.write_text("##fileformat=VCFv4.2\n")
+        from barekat_genomics.models.organization import Organization
+        from barekat_genomics.models.patient import Patient
+        from barekat_genomics.models.sample import SequencingSample
+
+        org = db_session.query(Organization).filter_by(slug="default").one()
+        patient = Patient(organization_id=org.id, external_id="partner-test")
+        db_session.add(patient)
+        db_session.flush()
+        db_session.add(SequencingSample(patient_id=patient.id, sample_id="partner-test",
+                                        file_type="VCF", storage_path=str(vcf)))
+        db_session.commit()
         payload = {
             "file_path": str(vcf),
             "file_type": "VCF",

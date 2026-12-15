@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import uuid
+
 import structlog
 from fastapi import Request
 from sqlalchemy.orm import Session
@@ -22,6 +24,7 @@ def log_audit_event(
     db: Session,
     *,
     user_id: str | None,
+    organization_id: uuid.UUID | None = None,
     action: str,
     resource_type: str,
     resource_id: str | None = None,
@@ -42,6 +45,7 @@ def log_audit_event(
     try:
         entry = AuditLog(
             user_id=user_id,
+            organization_id=organization_id,
             action=action,
             resource_type=resource_type,
             resource_id=resource_id,

@@ -74,11 +74,9 @@ class KnowledgeAssetService:
     def list(self, organization_id: uuid.UUID | None = None) -> list[KnowledgeAsset]:
         self.seed_defaults(organization_id)
         q = self.db.query(KnowledgeAsset)
-        if organization_id is not None:
-            q = q.filter(
-                (KnowledgeAsset.organization_id == organization_id)
-                | (KnowledgeAsset.organization_id.is_(None))
-            )
+        if organization_id is None:
+            return []
+        q = q.filter(KnowledgeAsset.organization_id == organization_id)
         return q.order_by(KnowledgeAsset.created_at.desc()).all()
 
     def create(self, **kwargs) -> KnowledgeAsset:
@@ -94,10 +92,15 @@ class KnowledgeAssetService:
         self.db.refresh(asset)
         return asset
 
-    def update_status(self, asset_id: uuid.UUID, status: str, patent_ref: str | None = None) -> KnowledgeAsset | None:
+    def update_status(self, asset_id: uuid.UUID, status: str, patent_ref: str | None = None,
+                      organization_id: uuid.UUID | None = None) -> KnowledgeAsset | None:
         if status not in DISCLOSURE_STATUSES:
             raise ValueError(f"Invalid status: {status}")
-        asset = self.db.query(KnowledgeAsset).filter(KnowledgeAsset.id == asset_id).first()
+        if organization_id is None:
+            return None
+        asset = self.db.query(KnowledgeAsset).filter(
+            KnowledgeAsset.id == asset_id, KnowledgeAsset.organization_id == organization_id
+        ).first()
         if not asset:
             return None
         asset.disclosure_status = status

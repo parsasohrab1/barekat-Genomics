@@ -5,11 +5,11 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
-from barekat_genomics.api.deps import CurrentUser, assert_patient_access, get_current_user
+from barekat_genomics.api.access import require_report, require_variant
+from barekat_genomics.api.deps import CurrentUser, get_current_user
 from barekat_genomics.core.audit import log_audit_event
 from barekat_genomics.core.database import get_db
-from barekat_genomics.core.rbac import Permission, has_permission
-from barekat_genomics.models.patient import Patient
+from barekat_genomics.core.rbac import Permission, has_permission, is_physician_role
 from barekat_genomics.schemas import PlainSummaryResponse, VariantAskRequest, VariantAskResponse
 from barekat_genomics.services.ai_service import AIAssistService
 from barekat_genomics.ai.disclaimer import FULL_DISCLAIMER_FA
@@ -42,16 +42,9 @@ def plain_summary(
     if not service.is_enabled():
         raise HTTPException(status_code=503, detail="The decision-support assistant is disabled")
 
-    report = service.reports.get_report(report_id)
-    if not report:
-        raise HTTPException(status_code=404, detail="Report not found")
-
-    if has_permission(user.role, Permission.REPORTS_READ_OWN) and not has_permission(
-        user.role, Permission.REPORTS_READ
-    ):
-        patient = db.query(Patient).filter(Patient.id == report.patient_id).first()
-        if patient:
-            assert_patient_access(user, patient)
+    report = require_report(db, user, report_id)
+    if is_physician_role(user.role) and report.status != "completed":
+        raise HTTPException(status_code=403, detail="Report has not been approved")
 
     try:
         result = service.plain_summary_for_report(report_id)
@@ -61,6 +54,7 @@ def plain_summary(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="ai_plain_summary",
         resource_type="report",
         resource_id=str(report_id),
@@ -87,6 +81,9 @@ def ask_variant(
             detail="variant_id or rs_id is required",
         )
 
+    if data.variant_id:
+        require_variant(db, user, data.variant_id)
+
     try:
         result = service.ask_about_variant(
             data.question,
@@ -99,6 +96,7 @@ def ask_variant(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="ai_variant_ask",
         resource_type="variant",
         resource_id=str(data.variant_id) if data.variant_id else data.rs_id,

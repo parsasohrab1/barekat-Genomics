@@ -86,11 +86,11 @@ def update_status(
     asset_id: uuid.UUID,
     body: StatusUpdate,
     db: Session = Depends(get_db),
-    _: CurrentUser = Depends(require_permission(Permission.KNOWLEDGE_ASSETS_MANAGE)),
+    user: CurrentUser = Depends(require_permission(Permission.KNOWLEDGE_ASSETS_MANAGE)),
 ) -> AssetResponse:
     try:
         asset = KnowledgeAssetService(db).update_status(
-            asset_id, body.disclosure_status, patent_ref=body.patent_ref
+            asset_id, body.disclosure_status, patent_ref=body.patent_ref, organization_id=user.organization_id
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

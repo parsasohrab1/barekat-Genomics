@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from barekat_genomics.api.middleware.rate_limit import check_partner_rate
 from barekat_genomics.core.audit import client_ip, log_audit_event
 from barekat_genomics.core.database import get_db
+from barekat_genomics.models.patient import Patient
+from barekat_genomics.models.sample import SequencingSample
 from barekat_genomics.pipeline.assay_config import ASSAY_TYPES, FILE_TYPES
 from barekat_genomics.pipeline.orchestrator import run_full_pipeline
 from barekat_genomics.schemas import PatientCreate, PatientResponse
@@ -105,6 +107,7 @@ def partner_create_patient(
     log_audit_event(
         db,
         user_id=f"api_key:{partner.key_id}",
+        organization_id=partner.organization_id,
         action="partner_create_patient",
         resource_type="patient",
         resource_id=str(patient.id),
@@ -121,6 +124,15 @@ def partner_run_pipeline(
     partner: PartnerContext = Depends(get_partner),
 ) -> dict:
     _require_scope(partner, "pipeline:run")
+    owned = (
+        db.query(SequencingSample)
+        .join(Patient, SequencingSample.patient_id == Patient.id)
+        .filter(Patient.organization_id == partner.organization_id,
+                SequencingSample.storage_path == body.file_path)
+        .first()
+    )
+    if not owned or owned.file_type != body.file_type:
+        raise HTTPException(status_code=404, detail="Sample not found")
     chash = content_hash_for_path(body.file_path)
     cache_key = build_pipeline_cache_key(
         content_hash=chash,
@@ -128,6 +140,7 @@ def partner_run_pipeline(
         assay_type=body.assay_type,
         genome_build=body.genome_build,
         module_id=body.module_id,
+        organization_id=partner.organization_id,
     )
     cache_svc = ResultCacheService(db)
     cost_svc = ComputeCostService(db)
@@ -182,6 +195,7 @@ def partner_run_pipeline(
     log_audit_event(
         db,
         user_id=f"api_key:{partner.key_id}",
+        organization_id=partner.organization_id,
         action="partner_pipeline_run",
         resource_type="pipeline",
         resource_id=None,

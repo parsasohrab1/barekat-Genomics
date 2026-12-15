@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
+from barekat_genomics.api.access import require_report
 from barekat_genomics.api.deps import (
     CurrentUser,
     assert_patient_access,
@@ -14,7 +15,7 @@ from barekat_genomics.api.deps import (
 )
 from barekat_genomics.core.audit import client_ip, log_audit_event
 from barekat_genomics.core.database import get_db
-from barekat_genomics.core.rbac import Permission, Role, has_permission, is_physician_role
+from barekat_genomics.core.rbac import Permission, has_permission, is_physician_role
 from barekat_genomics.models.patient import Patient
 from barekat_genomics.models.variant import Variant
 from barekat_genomics.schemas import (
@@ -49,7 +50,7 @@ def list_reports(
     if not _can_read_reports(user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access not allowed")
     service = ReportService(db)
-    reports = service.list_for_user(user.id, user.role, skip=skip, limit=limit)
+    reports = service.list_for_user(user.id, user.role, skip=skip, limit=limit, organization_id=user.organization_id)
     return [ReportResponse.model_validate(r) for r in reports]
 
 
@@ -78,7 +79,7 @@ def list_review_queue(
     user: CurrentUser = Depends(require_permission(Permission.VARIANTS_INTERPRET)),
 ) -> list[ReviewQueueItem]:
     review = ReviewService(db)
-    reports = review.list_review_queue(skip=skip, limit=limit)
+    reports = review.list_review_queue(skip=skip, limit=limit, organization_id=user.organization_id)
     items = []
     for report in reports:
         item = ReviewQueueItem.model_validate(report)
@@ -94,9 +95,7 @@ def list_pending_variants(
     user: CurrentUser = Depends(require_permission(Permission.VARIANTS_INTERPRET)),
 ) -> list[PendingVariantItem]:
     review = ReviewService(db)
-    report = ReportService(db).get_report(report_id)
-    if not report:
-        raise HTTPException(status_code=404, detail="Report not found")
+    report = require_report(db, user, report_id)
     rows = review.get_pending_variants(report_id)
     return [
         PendingVariantItem(
@@ -123,6 +122,7 @@ def review_variant(
     db: Session = Depends(get_db),
     user: CurrentUser = Depends(require_permission(Permission.VARIANTS_INTERPRET)),
 ) -> PendingVariantItem:
+    require_report(db, user, report_id)
     review = ReviewService(db)
     ann = review.review_variant(report_id, annotation_id, user.id, body.action, body.notes)
     if not ann:
@@ -133,6 +133,7 @@ def review_variant(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="review_variant",
         resource_type="variant_annotation",
         resource_id=str(annotation_id),
@@ -178,6 +179,7 @@ def approve_report(
     db: Session = Depends(get_db),
     user: CurrentUser = Depends(require_permission(Permission.REPORTS_APPROVE)),
 ) -> ReportResponse:
+    require_report(db, user, report_id)
     service = ReportService(db)
     report = service.approve_report(report_id, user.id, body.clinician_notes)
     if not report:
@@ -185,6 +187,7 @@ def approve_report(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="approve_report",
         resource_type="report",
         resource_id=str(report.id),
@@ -203,9 +206,7 @@ def download_report_pdf(
     if not _can_read_reports(user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access not allowed")
     service = ReportService(db)
-    report = service.get_report(report_id)
-    if not report:
-        raise HTTPException(status_code=404, detail="Report not found")
+    report = require_report(db, user, report_id)
     patient = db.query(Patient).filter(Patient.id == report.patient_id).first()
     if patient:
         assert_patient_access(user, patient)
@@ -218,6 +219,7 @@ def download_report_pdf(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="download_report_pdf",
         resource_type="report",
         resource_id=str(report_id),
@@ -241,9 +243,7 @@ def get_report(
     if not _can_read_reports(user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access not allowed")
     service = ReportService(db)
-    report = service.get_report(report_id)
-    if not report:
-        raise HTTPException(status_code=404, detail="Report not found")
+    report = require_report(db, user, report_id)
     patient = db.query(Patient).filter(Patient.id == report.patient_id).first()
     if patient:
         assert_patient_access(user, patient)
@@ -253,6 +253,7 @@ def get_report(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="view_report",
         resource_type="report",
         resource_id=str(report_id),

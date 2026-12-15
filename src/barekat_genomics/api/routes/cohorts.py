@@ -8,7 +8,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from barekat_genomics.api.deps import CurrentUser, get_current_user, require_permission
+from barekat_genomics.api.access import organization_id, require_sample
+from barekat_genomics.api.deps import CurrentUser, require_permission
 from barekat_genomics.core.database import get_db
 from barekat_genomics.core.rbac import Permission
 from barekat_genomics.services.cohort_service import CohortService, load_iranian_af
@@ -75,10 +76,14 @@ def add_member(
     cohort_id: uuid.UUID,
     body: AddMemberRequest,
     db: Session = Depends(get_db),
-    _: CurrentUser = Depends(require_permission(Permission.COHORTS_WRITE)),
+    user: CurrentUser = Depends(require_permission(Permission.COHORTS_WRITE)),
 ) -> dict:
+    service = CohortService(db)
+    if not service.get(cohort_id, organization_id(user)):
+        raise HTTPException(status_code=404, detail="Cohort not found")
+    require_sample(db, user, body.sample_id)
     try:
-        m = CohortService(db).add_sample(cohort_id, body.sample_id)
+        m = service.add_sample(cohort_id, body.sample_id)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"id": str(m.id), "sample_id": str(m.sample_id)}
@@ -89,8 +94,10 @@ def discover(
     cohort_id: uuid.UUID,
     top_k: int = 20,
     db: Session = Depends(get_db),
-    _: CurrentUser = Depends(require_permission(Permission.COHORTS_READ)),
+    user: CurrentUser = Depends(require_permission(Permission.COHORTS_READ)),
 ) -> dict:
+    if not CohortService(db).get(cohort_id, organization_id(user)):
+        raise HTTPException(status_code=404, detail="Cohort not found")
     try:
         return CohortService(db).discover_biomarkers(cohort_id, top_k=top_k)
     except ValueError as exc:

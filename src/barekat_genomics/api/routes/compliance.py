@@ -75,6 +75,7 @@ def export_subject_data(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="subject_access_export",
         resource_type="patient",
         resource_id=str(patient_id),
@@ -103,6 +104,7 @@ def erase_subject_phi(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="subject_erase_phi",
         resource_type="patient",
         resource_id=str(patient_id),

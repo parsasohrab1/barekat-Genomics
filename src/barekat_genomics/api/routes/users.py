@@ -2,10 +2,11 @@
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from barekat_genomics.api.access import organization_id
 from barekat_genomics.api.deps import CurrentUser, require_permission
 from barekat_genomics.core.database import get_db
 from barekat_genomics.core.rbac import Permission
@@ -35,7 +36,7 @@ def list_users(
     db: Session = Depends(get_db),
     user: CurrentUser = Depends(require_permission(Permission.USERS_MANAGE)),
 ) -> list[UserResponse]:
-    rows = UserService(db).list_users(organization_id=user.organization_id)
+    rows = UserService(db).list_users(organization_id=organization_id(user))
     return [UserResponse.model_validate(u) for u in rows]
 
 
@@ -51,7 +52,7 @@ def create_user(
             password=body.password,
             full_name=body.full_name,
             role=body.role,
-            organization_id=user.organization_id,
+            organization_id=organization_id(user),
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -66,7 +67,7 @@ def update_role(
     user: CurrentUser = Depends(require_permission(Permission.USERS_MANAGE)),
 ) -> UserResponse:
     try:
-        updated = UserService(db).update_role(user_id, body.role)
+        updated = UserService(db).update_role(user_id, body.role, organization_id(user))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if not updated:
@@ -79,9 +80,9 @@ def set_active(
     user_id: uuid.UUID,
     body: UserActiveUpdate,
     db: Session = Depends(get_db),
-    _: CurrentUser = Depends(require_permission(Permission.USERS_MANAGE)),
+    user: CurrentUser = Depends(require_permission(Permission.USERS_MANAGE)),
 ) -> UserResponse:
-    updated = UserService(db).set_active(user_id, body.is_active)
+    updated = UserService(db).set_active(user_id, body.is_active, organization_id(user))
     if not updated:
         raise HTTPException(status_code=404, detail="User not found")
     return UserResponse.model_validate(updated)

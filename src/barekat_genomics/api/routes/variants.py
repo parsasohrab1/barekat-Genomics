@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from barekat_genomics.api.access import patient_scope
 from barekat_genomics.api.deps import CurrentUser, get_current_user
 from barekat_genomics.core.database import get_db
 from barekat_genomics.core.rbac import Permission, has_permission, is_privileged_role
@@ -38,6 +39,7 @@ def list_variants(
         .join(Patient, SequencingSample.patient_id == Patient.id)
         .order_by(Variant.created_at.desc())
     )
+    query = patient_scope(query, user)
     if not is_privileged_role(user.role):
         query = query.filter(Patient.assigned_clinician_id == user.id)
 

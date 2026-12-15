@@ -6,11 +6,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import case
 from sqlalchemy.orm import Session
 
+from barekat_genomics.api.access import patient_scope, require_job, require_sample
 from barekat_genomics.api.deps import CurrentUser, require_permission
 from barekat_genomics.core.audit import client_ip, log_audit_event
 from barekat_genomics.core.config import get_settings
 from barekat_genomics.core.database import get_db
 from barekat_genomics.core.rbac import Permission
+from barekat_genomics.models.patient import Patient
 from barekat_genomics.models.pipeline import PipelineJob
 from barekat_genomics.models.sample import SequencingSample
 from barekat_genomics.modules.registry import list_modules
@@ -29,6 +31,14 @@ from barekat_genomics.services.pipeline_service import PipelineService, compute_
 from barekat_genomics.pipeline.validation import evaluate_simulated_benchmark
 
 router = APIRouter(prefix="/pipeline")
+
+
+def _paired_accessible(db: Session, user: CurrentUser, sample_id: uuid.UUID) -> bool:
+    try:
+        require_sample(db, user, sample_id)
+        return True
+    except HTTPException:
+        return False
 
 
 def _job_response(job: PipelineJob, *, sample_label: str | None = None) -> PipelineJobResponse | PipelineJobListItem:
@@ -115,17 +125,19 @@ def list_pipeline_jobs(
     db: Session = Depends(get_db),
     user: CurrentUser = Depends(require_permission(Permission.PIPELINE_READ)),
 ) -> list[PipelineJobListItem]:
-    rows = (
+    query = patient_scope(
         db.query(PipelineJob, SequencingSample)
         .join(SequencingSample, PipelineJob.sample_id == SequencingSample.id)
-        .order_by(
-            case((PipelineJob.priority == "urgent", 0), else_=1),
-            PipelineJob.created_at.desc(),
-        )
-        .offset(skip)
-        .limit(limit)
-        .all()
+        .join(Patient, SequencingSample.patient_id == Patient.id),
+        user,
     )
+    rows = query.order_by(
+        case((PipelineJob.priority == "urgent", 0), else_=1),
+        PipelineJob.created_at.desc(),
+    ).offset(skip).limit(limit).all()
+    # Exclude legacy jobs whose paired sample belongs to another organization.
+    rows = [(job, sample) for job, sample in rows
+            if not job.paired_sample_id or _paired_accessible(db, user, job.paired_sample_id)]
     return [_job_response(job, sample_label=sample.sample_id) for job, sample in rows]  # type: ignore[misc]
 
 
@@ -137,6 +149,9 @@ def start_pipeline(
     db: Session = Depends(get_db),
     user: CurrentUser = Depends(require_permission(Permission.PIPELINE_RUN)),
 ) -> PipelineJobResponse:
+    require_sample(db, user, data.sample_id)
+    if data.paired_sample_id:
+        require_sample(db, user, data.paired_sample_id)
     service = PipelineService(db)
     try:
         job = service.start_pipeline(
@@ -152,6 +167,7 @@ def start_pipeline(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="run_pipeline",
         resource_type="pipeline_job",
         resource_id=str(job.id),
@@ -167,10 +183,7 @@ def get_pipeline_job(
     db: Session = Depends(get_db),
     user: CurrentUser = Depends(require_permission(Permission.PIPELINE_READ)),
 ) -> PipelineJobResponse:
-    service = PipelineService(db)
-    job = service.get_job(job_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
+    job = require_job(db, user, job_id)
     return _job_response(job)  # type: ignore[return-value]
 
 
@@ -180,9 +193,7 @@ def get_job_qc(
     db: Session = Depends(get_db),
     user: CurrentUser = Depends(require_permission(Permission.PIPELINE_READ)),
 ) -> QcMetricsResponse:
-    job = PipelineService(db).get_job(job_id)
-    if not job:
-        raise HTTPException(status_code=404, detail="Job not found")
+    job = require_job(db, user, job_id)
     qc = job.qc_metrics or {}
     return QcMetricsResponse(
         sample_id=job.sample_id,

@@ -15,6 +15,7 @@ from barekat_genomics.core.review import (
     VARIANT_REVIEW_PENDING,
     VARIANT_REVIEW_REJECTED,
 )
+from barekat_genomics.models.patient import Patient
 from barekat_genomics.models.pipeline import PipelineJob
 from barekat_genomics.models.report import GenomicReport
 from barekat_genomics.models.sample import SequencingSample
@@ -25,10 +26,16 @@ class ReviewService:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def list_review_queue(self, skip: int = 0, limit: int = 50) -> list[GenomicReport]:
+    def list_review_queue(
+        self, skip: int = 0, limit: int = 50, organization_id: uuid.UUID | None = None
+    ) -> list[GenomicReport]:
+        if organization_id is None:
+            return []
         return (
             self.db.query(GenomicReport)
-            .filter(GenomicReport.status == REPORT_STATUS_PENDING_GENETIC)
+            .join(Patient, GenomicReport.patient_id == Patient.id)
+            .filter(Patient.organization_id == organization_id,
+                    GenomicReport.status == REPORT_STATUS_PENDING_GENETIC)
             .order_by(GenomicReport.created_at.asc())
             .offset(skip)
             .limit(limit)

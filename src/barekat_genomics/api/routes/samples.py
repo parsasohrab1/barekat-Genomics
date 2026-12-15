@@ -5,6 +5,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, File, Form
 from sqlalchemy.orm import Session
 
+from barekat_genomics.api.access import patient_scope, require_sample
 from barekat_genomics.api.deps import CurrentUser, assert_patient_access, require_permission
 from barekat_genomics.core.audit import client_ip, log_audit_event
 from barekat_genomics.core.database import get_db
@@ -26,18 +27,13 @@ def list_samples(
 ) -> list[SampleListItem]:
     from barekat_genomics.models.patient import Patient
 
-    rows = (
-        db.query(SequencingSample, Patient)
-        .join(Patient, SequencingSample.patient_id == Patient.id)
-        .order_by(SequencingSample.created_at.desc())
-        .offset(skip)
-        .limit(limit)
-        .all()
+    query = patient_scope(
+        db.query(SequencingSample, Patient).join(Patient, SequencingSample.patient_id == Patient.id),
+        user,
     )
-    if user.organization_id is not None:
-        rows = [(s, p) for s, p in rows if p.organization_id == user.organization_id]
     if is_physician_role(user.role):
-        rows = [(s, p) for s, p in rows if p.assigned_clinician_id == user.id]
+        query = query.filter(Patient.assigned_clinician_id == user.id)
+    rows = query.order_by(SequencingSample.created_at.desc()).offset(skip).limit(limit).all()
 
     return [
         SampleListItem(
@@ -106,6 +102,7 @@ async def upload_sample(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="upload_sample",
         resource_type="sample",
         resource_id=str(sample.id),
@@ -123,12 +120,7 @@ def get_sample_qc(
 ) -> QcMetricsResponse:
     from barekat_genomics.models.pipeline import PipelineJob
 
-    sample = db.query(SequencingSample).filter(SequencingSample.id == sample_id).first()
-    if not sample:
-        raise HTTPException(status_code=404, detail="Sample not found")
-    patient = PatientService(db).get_by_id(sample.patient_id)
-    if patient:
-        assert_patient_access(user, patient)
+    sample = require_sample(db, user, sample_id)
 
     job = (
         db.query(PipelineJob)
@@ -159,10 +151,5 @@ def get_sample(
     db: Session = Depends(get_db),
     user: CurrentUser = Depends(require_permission(Permission.SAMPLES_READ)),
 ) -> SampleResponse:
-    sample = db.query(SequencingSample).filter(SequencingSample.id == sample_id).first()
-    if not sample:
-        raise HTTPException(status_code=404, detail="Sample not found")
-    patient = PatientService(db).get_by_id(sample.patient_id)
-    if patient:
-        assert_patient_access(user, patient)
+    sample = require_sample(db, user, sample_id)
     return SampleResponse.model_validate(sample)

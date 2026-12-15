@@ -52,6 +52,8 @@ async def get_current_user(
 ) -> CurrentUser:
     settings = get_settings()
     if not settings.auth_enabled:
+        if settings.is_production:
+            raise HTTPException(status_code=503, detail="Authentication must be enabled")
         org = OrganizationService(db).ensure_default()
         set_current_org_id(org.id)
         return CurrentUser(
@@ -84,22 +86,18 @@ async def get_current_user(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
 
     org_id = user.organization_id
-    token_org = payload.get("org")
-    if token_org:
+    selected_org = x_organization_id or payload.get("org")
+    if selected_org:
         try:
-            org_id = uuid.UUID(token_org)
-        except ValueError:
-            pass
-
-    if x_organization_id:
-        try:
-            requested = uuid.UUID(x_organization_id)
-        except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid X-Organization-Id")
-        if user.role == "admin" or OrganizationService(db).user_belongs(user.id, requested):
-            org_id = requested
-        else:
-            raise HTTPException(status_code=403, detail="Membership in this organization is not allowed")
+            org_id = uuid.UUID(selected_org)
+        except (ValueError, TypeError, AttributeError):
+            raise HTTPException(status_code=400, detail="Invalid organization")
+    organizations = OrganizationService(db)
+    if org_id is None or not organizations.user_belongs(user.id, org_id):
+        raise HTTPException(status_code=403, detail="Organization membership required")
+    org = organizations.get(org_id)
+    if not org or not org.is_active:
+        raise HTTPException(status_code=403, detail="Organization is inactive")
 
     set_current_org_id(org_id)
     return CurrentUser(
@@ -124,9 +122,8 @@ def require_permission(permission: Permission):
 
 
 def can_access_patient(user: CurrentUser, patient: Patient) -> bool:
-    if user.organization_id and patient.organization_id and patient.organization_id != user.organization_id:
-        if user.role != "admin":
-            return False
+    if user.organization_id is None or patient.organization_id != user.organization_id:
+        return False
     if is_privileged_role(user.role):
         return True
     if is_physician_role(user.role):

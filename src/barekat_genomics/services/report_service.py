@@ -115,15 +115,19 @@ class ReportService:
         role: str,
         skip: int = 0,
         limit: int = 50,
+        organization_id: uuid.UUID | None = None,
     ) -> list[GenomicReport]:
-        query = self.db.query(GenomicReport)
+        query = self.db.query(GenomicReport).join(Patient)
+        if organization_id is None:
+            return []
+        query = query.filter(Patient.organization_id == organization_id)
         if is_physician_role(role):
-            query = query.join(Patient).filter(
+            query = query.filter(
                 Patient.assigned_clinician_id == user_id,
                 GenomicReport.status == REPORT_STATUS_COMPLETED,
             )
         elif not is_privileged_role(role):
-            query = query.join(Patient).filter(Patient.assigned_clinician_id == user_id)
+            query = query.filter(Patient.assigned_clinician_id == user_id)
         return query.order_by(GenomicReport.created_at.desc()).offset(skip).limit(limit).all()
 
     def approve_report(

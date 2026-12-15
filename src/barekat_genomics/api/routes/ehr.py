@@ -77,6 +77,7 @@ def export_to_ehr(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="ehr_export",
         resource_type="patient",
         resource_id=str(patient_id),
@@ -98,6 +99,7 @@ def export_fhir(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="ehr_export",
         resource_type="patient",
         resource_id=str(patient_id),
@@ -125,6 +127,7 @@ def export_hl7(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="ehr_export",
         resource_type="patient",
         resource_id=str(patient_id),
@@ -151,6 +154,7 @@ def push_to_ehr(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="ehr_push",
         resource_type="patient",
         resource_id=str(patient_id),
@@ -194,6 +198,7 @@ def import_fhir(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="ehr_import",
         resource_type="patient",
         resource_id=str(patient.id),
@@ -233,6 +238,7 @@ def import_hl7(
     log_audit_event(
         db,
         user_id=str(user.id),
+        organization_id=user.organization_id,
         action="ehr_import",
         resource_type="patient",
         resource_id=str(patient.id),

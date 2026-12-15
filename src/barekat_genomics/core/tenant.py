@@ -20,8 +20,10 @@ def get_current_org_id() -> uuid.UUID | None:
 
 def filter_by_organization(query: Query, model, org_id: uuid.UUID | None) -> Query:
     """Apply the organization_id filter if the column and ID exist."""
-    if org_id is None or not hasattr(model, "organization_id"):
-        return query
+    if org_id is None:
+        raise ValueError("Organization ID is required")
+    if not hasattr(model, "organization_id"):
+        raise ValueError("Model has no organization_id")
     return query.filter(model.organization_id == org_id)
 
 

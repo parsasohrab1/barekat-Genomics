@@ -108,7 +108,7 @@ class TestApiIntegration:
             json={"sample_id": sample_id, "module": "pharmacogenomics"},
         )
         assert response.status_code == 404, response.text
-        assert response.json()["detail"] == f"Sample not found: {sample_id}"
+        assert response.json()["detail"] == "Sample not found"
 
         jobs = client.get("/api/v1/pipeline/jobs")
         assert jobs.status_code == 200, jobs.text

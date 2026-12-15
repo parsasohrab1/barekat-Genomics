@@ -91,5 +91,5 @@ def compute_summary(
     user: CurrentUser = Depends(require_permission(Permission.COMPUTE_READ)),
 ) -> dict:
     cost = ComputeCostService(db).summary(user.organization_id)
-    cache = ResultCacheService(db).stats()
+    cache = ResultCacheService(db).stats(user.organization_id)
     return {"cost": cost, "pipeline_cache": cache}

@@ -14,16 +14,14 @@ from barekat_genomics.models.result_cache import ComputeCostRecord, PipelineResu
 from barekat_genomics.pipeline.assay_config import get_assay_profile
 
 
-def content_hash_for_path(path: str | Path, *, max_bytes: int = 1_048_576) -> str:
-    """Hash of the file content (first 1MB + size) for the cache key."""
+def content_hash_for_path(path: str | Path) -> str:
+    """Hash the complete file when available, or the object path otherwise."""
     p = Path(path)
     h = hashlib.sha256()
-    h.update(str(p.name).encode())
     if p.is_file():
-        size = p.stat().st_size
-        h.update(str(size).encode())
-        with open(p, "rb") as f:
-            h.update(f.read(max_bytes))
+        with p.open("rb") as f:
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                h.update(chunk)
     else:
         h.update(str(path).encode())
     return h.hexdigest()
@@ -36,9 +34,11 @@ def build_pipeline_cache_key(
     assay_type: str,
     genome_build: str,
     module_id: str,
+    organization_id: uuid.UUID | None = None,
 ) -> str:
     raw = f"{content_hash}|{file_type}|{assay_type}|{genome_build}|{module_id}"
-    return "pipe:" + hashlib.sha256(raw.encode()).hexdigest()[:40]
+    digest = hashlib.sha256(raw.encode()).hexdigest()[:40]
+    return f"pipe:{organization_id}:{digest}" if organization_id else "pipe:" + digest
 
 
 class ResultCacheService:
@@ -96,9 +96,14 @@ class ResultCacheService:
         self.db.refresh(row)
         return row
 
-    def stats(self) -> dict:
-        total = self.db.query(PipelineResultCache).count()
-        hits = self.db.query(PipelineResultCache).filter(PipelineResultCache.hit_count > 0).count()
+    def stats(self, organization_id: uuid.UUID | None = None) -> dict:
+        if organization_id is None:
+            return {"entries": 0, "entries_with_hits": 0}
+        query = self.db.query(PipelineResultCache).filter(
+            PipelineResultCache.cache_key.startswith(f"pipe:{organization_id}:")
+        )
+        total = query.count()
+        hits = query.filter(PipelineResultCache.hit_count > 0).count()
         return {"entries": total, "entries_with_hits": hits}
 
 
