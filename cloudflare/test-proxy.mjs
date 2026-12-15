@@ -4,7 +4,7 @@ import test from "node:test";
 
 const template = await readFile(new URL("./dashboard-demo.template.js", import.meta.url), "utf8");
 const { default: worker } = await import(
-  "data:text/javascript;base64," + Buffer.from(template.replace("__ASSETS__", "{}")).toString("base64")
+  "data:text/javascript;base64," + Buffer.from(template.replace("__ASSETS__", "{}").replace("__SUPABASE_BACKEND__", await readFile(new URL("./supabase-backend.js", import.meta.url), "utf8"))).toString("base64")
 );
 
 test("unconfigured worker retains synthetic health", async () => {

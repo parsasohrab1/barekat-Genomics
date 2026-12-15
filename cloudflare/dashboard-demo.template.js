@@ -2,8 +2,10 @@ const ASSETS=__ASSETS__;
 const user={id:"00000000-0000-4000-8000-000000000001",email:"admin@mygen.local",full_name:"MYGEN Demo",role:"admin",is_active:true};
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 async function unpack(a){const b=Uint8Array.from(atob(a.data),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();}
+__SUPABASE_BACKEND__
 export default {async fetch(req,env){
  const incoming=new URL(req.url);
+ if ((env?.MYGEN_SUPABASE_URL || env?.MYGEN_SUPABASE_KEY) && incoming.pathname.startsWith("/api/v1/")) return supabaseApi(req,env);
  if(env?.MYGEN_API_ORIGIN && incoming.pathname.startsWith("/api/v1/")){
   let origin;
   try {origin=new URL(env.MYGEN_API_ORIGIN);} catch {return json({detail:"Invalid API configuration"},503);}
@@ -79,7 +81,7 @@ const samples=patients.map((p,i)=>({id:"00000000-0000-4000-8000-00000000020"+i,p
  let body=await unpack(a);
  if(a.type==="text/html"){
   let html=new TextDecoder().decode(body);
-  const label=env?.MYGEN_API_ORIGIN?"Cloudflare · Hosted demo · No clinical data":"Cloudflare · Read-only demo · No clinical data";
+  const label=(env?.MYGEN_SUPABASE_URL || env?.MYGEN_API_ORIGIN)?"Cloudflare · Database demo · No clinical data":"Cloudflare · Read-only demo · No clinical data";
   html=html.replace("<body>",'<body><div style="position:fixed;bottom:8px;right:8px;z-index:99999;background:#17324d;color:white;padding:7px 12px;border-radius:8px;font:12px sans-serif">'+label+'</div>');
   body=html;
  }
