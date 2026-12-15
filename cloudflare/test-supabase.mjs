@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 const read = name => readFile(new URL(name,import.meta.url),"utf8");
 const source=(await read("./dashboard-demo.template.js")).replace("__ASSETS__","{}")
-  .replace("__SUPABASE_BACKEND__",await read("./supabase-backend.js")).replace("__WORKSPACE_API__",await read("./workspace-api.js"));
+  .replace("__SUPABASE_BACKEND__",await read("./supabase-backend.js"));
 const {default:worker}=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
 const env={MYGEN_SUPABASE_URL:"https://abc123.supabase.co",MYGEN_SUPABASE_KEY:"publishable-test"};
 test("rejects unsafe configuration and unauthenticated requests",async()=>{

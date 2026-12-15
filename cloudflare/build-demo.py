@@ -18,6 +18,5 @@ if "/index.html" not in assets:
     raise SystemExit("Build dashboard first")
 template = (root / "cloudflare/dashboard-demo.template.js").read_text()
 output = (template.replace("__ASSETS__", json.dumps(assets, separators=(",", ":")))
-          .replace("__SUPABASE_BACKEND__", (root / "cloudflare/supabase-backend.js").read_text())
-          .replace("__WORKSPACE_API__", (root / "cloudflare/workspace-api.js").read_text()))
+          .replace("__SUPABASE_BACKEND__", (root / "cloudflare/supabase-backend.js").read_text()))
 (root / "cloudflare/worker.js").write_text(output)

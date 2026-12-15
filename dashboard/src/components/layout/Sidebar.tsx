@@ -78,9 +78,6 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
       </nav>
 
       <div className="border-t border-slate-700/50 p-3">
-        <a href="/workspace" className="mb-2 block rounded-lg px-3 py-2 text-sm text-cyan-300 hover:bg-sidebar-hover" title="فضای کاری سازمانی">
-          {collapsed ? "MY" : "فضای کاری سازمانی"}
-        </a>
         <button
           onClick={onToggle}
           className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-400 transition-colors hover:bg-sidebar-hover hover:text-white"
