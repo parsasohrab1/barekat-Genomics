@@ -3,8 +3,10 @@ const user={id:"00000000-0000-4000-8000-000000000001",email:"admin@mygen.local",
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 async function unpack(a){const b=Uint8Array.from(atob(a.data),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();}
 __SUPABASE_BACKEND__
+__WORKSPACE_API__
 export default {async fetch(req,env){
  const incoming=new URL(req.url);
+ if(incoming.pathname.startsWith("/api/workspace/")) return workspaceApi(req,env);
  if ((env?.MYGEN_SUPABASE_URL || env?.MYGEN_SUPABASE_KEY) && incoming.pathname.startsWith("/api/v1/")) return supabaseApi(req,env);
  if(env?.MYGEN_API_ORIGIN && incoming.pathname.startsWith("/api/v1/")){
   let origin;
@@ -76,14 +78,14 @@ const samples=patients.map((p,i)=>({id:"00000000-0000-4000-8000-00000000020"+i,p
   return json({detail:"This feature is unavailable in the read-only demo"},503);
  }
  if(req.method!=="GET" && req.method!=="HEAD")return new Response("Method not allowed",{status:405});
- const a=ASSETS[p] || (!p.startsWith("/assets/")?ASSETS["/index.html"]:null);
+ const a=ASSETS[p==="/workspace"?"/workspace.html":p] || (!p.startsWith("/assets/")?ASSETS["/index.html"]:null);
  if(!a)return new Response("Not found",{status:404});
  let body=await unpack(a);
- if(a.type==="text/html"){
+ if(a.type==="text/html" && p!=="/workspace" && p!=="/workspace.html"){
   let html=new TextDecoder().decode(body);
   const label=(env?.MYGEN_SUPABASE_URL || env?.MYGEN_API_ORIGIN)?"Cloudflare · Database demo · No clinical data":"Cloudflare · Read-only demo · No clinical data";
   html=html.replace("<body>",'<body><div style="position:fixed;bottom:8px;right:8px;z-index:99999;background:#17324d;color:white;padding:7px 12px;border-radius:8px;font:12px sans-serif">'+label+'</div>');
   body=html;
  }
- return new Response(req.method==="HEAD"?null:body,{headers:{"Content-Type":a.type,"X-Content-Type-Options":"nosniff","Cache-Control":a.type==="text/html"?"no-store":"public, max-age=3600"}});
+ return new Response(req.method==="HEAD"?null:body,{headers:{"Content-Type":a.type,"X-Content-Type-Options":"nosniff","Cache-Control":a.type==="text/html" || p==="/workspace.js" || p==="/workspace.css"?"no-store":"public, max-age=3600",...((p==="/workspace" || p==="/workspace.html")?{"Content-Security-Policy":"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'","Referrer-Policy":"no-referrer"}:{} )}});
 }};

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فضای کاری MYGEN</title><link rel="stylesheet" href="/workspace.css"><script defer src="/workspace.js"></script></head>
+<body><main>
+<header><h1>فضای کاری سازمانی MYGEN</h1><a href="/">بازگشت به دمو</a></header>
+<p class="notice">این فضای کاری برای فراداده منابع و بازبینی مستندات است. اطلاعات بیمار، داده ژنومی و اطلاعات محرمانه وارد نکنید.</p>
+<p id="message" role="status" aria-live="polite"></p>
+<section id="auth"><h2>ورود سازمانی</h2>
+<form id="auth-form"><label>ایمیل <input id="email" type="email" autocomplete="username" required></label>
+<label>رمز عبور <input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
+<button type="submit">ورود</button><button type="button" id="signup">ساخت حساب</button></form></section>
+<div id="session" hidden>
+<section><h2>سازمان</h2><p id="identity" dir="ltr"></p><button id="logout">خروج</button>
+<label>انتخاب سازمان <select id="org"></select></label>
+<form id="org-form"><label>نام سازمان جدید <input id="org-name" minlength="2" maxlength="100" required></label><button>ایجاد سازمان</button></form>
+<form id="member-form" hidden><label>شناسه کاربر <input id="member-id" required placeholder="UUID" dir="ltr"></label>
+<label>نقش <select id="member-role"><option value="editor">ویرایشگر</option><option value="reviewer">بازبین</option><option value="viewer">مشاهده‌گر</option></select></label><button>افزودن عضو</button></form>
+</section>
+<section><h2>ثبت مستند و منشأ منبع</h2>
+<form id="document-form">
+<label>عنوان <input id="title" maxlength="160" required></label>
+<label>نام منبع <input id="source" maxlength="120" required></label>
+<label>نسخه منبع <input id="version" maxlength="80" required></label>
+<label>نشانی HTTPS منبع <input id="url" type="url" maxlength="500" required dir="ltr"></label>
+<label>SHA-256 اعلام‌شده <input id="sha" pattern="[a-fA-F0-9]{64}" required dir="ltr"></label>
+<label>زمان دریافت منبع <input id="retrieved" type="datetime-local" required></label>
+<button>ثبت پیش‌نویس</button></form>
+<label>پیش‌پرکردن از FHIR Task <input type="file" id="import" accept=".json,application/json"></label>
+<p>فقط فراداده قالب MYGEN پذیرفته می‌شود. هش منبع در این فرم محاسبه یا تأیید نمی‌شود.</p>
+</section>
+<section><h2>بازبینی مستندات</h2><div id="documents"></div></section>
+<section id="audit-section"><h2>رویدادهای سازمان</h2><div id="events"></div></section>
+<section><h2>ارزیابی تجربه کاربری</h2>
+<form id="feedback-form"><label>سهولت استفاده <select id="score"><option>۱</option><option>۲</option><option selected>۳</option><option>۴</option><option>۵</option></select></label>
+<label>موضوع <select id="topic"><option>ورود</option><option>ثبت منبع</option><option>بازبینی</option><option>دسترسی‌پذیری</option></select></label>
+<button>دریافت نتیجه ارزیابی</button></form><p>نتیجه فقط به صورت فایل محلی دریافت می‌شود.</p></section>
+</div></main></body></html>
