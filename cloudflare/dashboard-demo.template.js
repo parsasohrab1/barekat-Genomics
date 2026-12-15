@@ -1,13 +1,13 @@
 const ASSETS=__ASSETS__;
+const user={id:"00000000-0000-4000-8000-000000000001",email:"admin@mygen.local",full_name:"MYGEN Demo",role:"admin",is_active:true};
+const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
+async function unpack(a){const b=Uint8Array.from(atob(a.data),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();}
+export default {async fetch(req){
 const ago=(days)=>new Date(Date.now()-days*86400000).toISOString();
 const jobs=["completed","running","pending","completed","failed"].map((status,i)=>({id:"00000000-0000-4000-8000-00000000010"+i,sample_id:"00000000-0000-4000-8000-00000000020"+i,sample_label:"DEMO-"+(i+1),module:"pharmacogenomics",stage:status==="completed"?"complete":status,status,qc_metrics:null,error_message:null,started_at:null,completed_at:null,created_at:ago(5-i)}));
 const reports=[0,1].map(i=>({id:"00000000-0000-4000-8000-00000000030"+i,patient_id:"00000000-0000-4000-8000-00000000040"+i,report_type:"demo",status:"completed",summary:"Synthetic demonstration record",drug_recommendations:null,clinical_content:null,variant_summary:null,created_at:ago(3-i),finalized_at:null}));
 const patients=Array.from({length:5},(_,i)=>({id:"00000000-0000-4000-8000-00000000040"+i,external_id:"DEMO-"+(i+1),age:null,gender:null,ehr_patient_id:null,created_at:ago(5)}));
 const samples=patients.map((p,i)=>({id:"00000000-0000-4000-8000-00000000020"+i,patient_id:p.id,patient_external_id:p.external_id,sample_id:"DEMO-"+(i+1),file_type:"VCF",status:"uploaded",genome_build:"GRCh38",created_at:p.created_at}));
-const user={id:"00000000-0000-4000-8000-000000000001",email:"admin@mygen.local",full_name:"MYGEN Demo",role:"admin",is_active:true};
-const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
-async function unpack(a){const b=Uint8Array.from(atob(a.data),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();}
-export default {async fetch(req){
  const u=new URL(req.url),p=u.pathname;
  if(p==="/api/v1/auth/login" && req.method==="POST"){
   const f=new URLSearchParams(await req.text());
