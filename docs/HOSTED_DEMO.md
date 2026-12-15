@@ -40,3 +40,8 @@ worker, object storage, production security certification or clinical
 validation. Run heavier jobs separately in an authorized environment. The
 read-only API deliberately rejects write and processing endpoints. Free
 service limits and availability can change.
+
+Migration 010 enables RLS and revokes direct table access for Supabase's
+`anon` and `authenticated` roles when those roles exist. The demo uses the
+PostgreSQL session pooler with the project database owner. Do not distribute
+database credentials or Supabase service-role keys to the browser.
