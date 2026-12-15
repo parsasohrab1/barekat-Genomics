@@ -11,11 +11,13 @@ import {
   Activity,
   ScrollText,
   ClipboardCheck,
+  Presentation,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
 const navItems = [
   { to: "/", icon: LayoutDashboard, label: "Dashboard", roles: ["physician", "clinician", "analyst", "geneticist", "lab_tech", "admin"] },
+  { to: "/demo-studio", icon: Presentation, label: "Demo Studio", roles: ["admin"] },
   { to: "/patients", icon: Users, label: "Patients", roles: ["physician", "clinician", "analyst", "geneticist", "lab_tech", "admin"] },
   { to: "/samples", icon: FlaskConical, label: "Samples", roles: ["lab_tech", "admin"] },
   { to: "/pipeline", icon: GitBranch, label: "Pipeline", roles: ["lab_tech", "admin"] },

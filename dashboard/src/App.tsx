@@ -7,6 +7,7 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
 
 import DashboardPage from "./pages/DashboardPage";
+import DemoStudioPage from "./pages/DemoStudioPage";
 
 import PatientsPage from "./pages/PatientsPage";
 
@@ -42,6 +43,7 @@ export default function App() {
         <Route element={<DashboardLayout />}>
 
           <Route index element={<DashboardPage />} />
+          <Route path="demo-studio" element={<DemoStudioPage />} />
 
           <Route path="patients" element={<PatientsPage />} />
 

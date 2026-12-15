@@ -31,6 +31,7 @@ const ROLE_PATHS: Record<string, string[]> = {
   geneticist: ["/", "/patients", "/reports", "/review", "/variants"],
   lab_tech: ["/", "/patients", "/samples", "/pipeline"],
   admin: [
+    "/demo-studio",
     "/",
     "/patients",
     "/samples",
