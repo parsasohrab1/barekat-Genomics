@@ -19,3 +19,5 @@ jobs:
         run: python -m pytest -q -o addopts= tests/test_integrated_genomics.py
       - name: Test versioned public reference connection
         run: python -m pytest -q -o addopts= tests/test_public_reference_modules.py
+      - name: Test PGx evidence validation
+        run: python -m pytest -q -o addopts= tests/test_pgx_staging_evidence.py
