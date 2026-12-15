@@ -5,7 +5,7 @@ async function unpack(a){const b=Uint8Array.from(atob(a.data),c=>c.charCodeAt(0)
 export default {async fetch(req){
 const ago=(days)=>new Date(Date.now()-days*86400000).toISOString();
 const jobs=["completed","running","pending","completed","failed"].map((status,i)=>({id:"00000000-0000-4000-8000-00000000010"+i,sample_id:"00000000-0000-4000-8000-00000000020"+i,sample_label:"DEMO-"+(i+1),module:"pharmacogenomics",stage:status==="completed"?"complete":status,status,qc_metrics:null,error_message:null,started_at:null,completed_at:null,created_at:ago(5-i)}));
-const reports=[0,1].map(i=>({id:"00000000-0000-4000-8000-00000000030"+i,patient_id:"00000000-0000-4000-8000-00000000040"+i,report_type:"demo",status:"completed",summary:"Synthetic demonstration record",drug_recommendations:null,clinical_content:null,variant_summary:null,created_at:ago(3-i),finalized_at:null}));
+const reports=[0,1].map(i=>({id:"00000000-0000-4000-8000-00000000030"+i,patient_id:"00000000-0000-4000-8000-00000000040"+i,report_type:"pharmacogenomic",status:"completed",summary:"Synthetic demonstration record",drug_recommendations:[],clinical_content:{schema_version:"1.0",executive_summary:["Synthetic demonstration record. No clinical findings."],high_priority_variants:[],drug_recommendations:[],drug_interactions:[],run_provenance:{run_id:"00000000-0000-4000-8000-00000000010"+i,pipeline_mode:"simulated",rules_version:"demo",references:[{name:"Synthetic demo fixture",version:"demo-v1",verified:false}]}},variant_summary:null,created_at:ago(3-i),finalized_at:null}));
 const patients=Array.from({length:5},(_,i)=>({id:"00000000-0000-4000-8000-00000000040"+i,external_id:"DEMO-"+(i+1),age:null,gender:null,ehr_patient_id:null,created_at:ago(5)}));
 const samples=patients.map((p,i)=>({id:"00000000-0000-4000-8000-00000000020"+i,patient_id:p.id,patient_external_id:p.external_id,sample_id:"DEMO-"+(i+1),file_type:"VCF",status:"uploaded",genome_build:"GRCh38",created_at:p.created_at}));
  const u=new URL(req.url),p=u.pathname;
@@ -15,7 +15,7 @@ const samples=patients.map((p,i)=>({id:"00000000-0000-4000-8000-00000000020"+i,p
   return json({access_token:"public-demo",token_type:"bearer",user});
  }
  if(p.startsWith("/api/v1/")){
-  if(p==="/api/v1/health")return json({status:"ok",mode:"demo"});
+  if(p==="/api/v1/health")return json({status:"ok",mode:"demo",release:"provenance-demo-v2",read_only:true,clinical_processing:false});
   if(req.headers.get("Authorization")!=="Bearer public-demo")return json({detail:"Demo sign-in required"},401);
   if(req.method!=="GET")return json({detail:"Read-only demo. Clinical operations are disabled."},403);
   if(p==="/api/v1/auth/me")return json(user);
