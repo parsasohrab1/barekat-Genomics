@@ -1,6 +1,9 @@
 """Exercise the simulated staging stack from the dashboard."""
 
 import os
+import re
+from hashlib import sha256
+from pathlib import Path
 from uuid import uuid4
 
 from playwright.sync_api import expect, sync_playwright
@@ -60,9 +63,39 @@ def run_smoke_test(page):
 
     page.goto("/reports")
     report_card = page.locator(".stat-card").filter(has_text=f"Patient: {patient_id}")
-    report_card.get_by_role("link", name="View").click()
+    with page.expect_response(re.compile(r"/api/v1/reports/[0-9a-f-]+$")) as opened:
+        report_card.get_by_role("link", name="View").click()
+    response = opened.value
+    assert response.ok, response.text()
+    report = response.json()
+    provenance = report["clinical_content"]["run_provenance"]
+    assert provenance["run_id"] == job["id"], provenance
+    assert provenance["pipeline_mode"] == "simulated", provenance
+    rules_version = provenance["rules_version"]
+    assert rules_version, provenance
+    fixture = os.getenv("STAGING_SMOKE_REFERENCE_FILE")
+    if fixture:
+        digest = sha256(Path(fixture).read_bytes()).hexdigest()
+        assert {"name": "dbSNP", "version": f"sha256:{digest}"} in provenance["references"]
     expect(page.get_by_role("heading", name="Report pharmacogenomic", exact=True)).to_be_visible()
     expect(page.get_by_text("Executive summary", exact=True)).to_be_visible()
+
+    panel = page.get_by_role("region", name="Report provenance")
+    expect(panel.get_by_text(job["id"], exact=True)).to_be_visible()
+    expect(panel.get_by_text("Simulated", exact=True)).to_be_visible()
+    expect(panel.get_by_text(rules_version, exact=True)).to_be_visible()
+    if fixture:
+        expect(panel.get_by_text(f"dbSNP · sha256:{digest}", exact=True)).to_be_visible()
+    expect(page.get_by_text(
+        "Awaiting geneticist review", exact=True,
+    ).or_(page.get_by_text("Ready for final approval", exact=True))).to_be_visible()
+
+    # Emulate the payload of a report created before provenance was introduced.
+    report["clinical_content"].pop("run_provenance")
+    page.route(f"**/api/v1/reports/{report['id']}", lambda route: route.fulfill(json=report))
+    page.reload()
+    expect(page.get_by_text("Executive summary", exact=True)).to_be_visible()
+    expect(panel.get_by_text("Not recorded", exact=True)).to_have_count(4)
 
     # Supply a failed response to verify the error UI regardless of simulated QC.
     def show_failed_job(route):

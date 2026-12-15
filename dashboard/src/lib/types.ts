@@ -158,7 +158,15 @@ export interface DrugInteraction {
   recommendation_fa: string;
 }
 
+export interface ReportRunProvenance {
+  run_id: string;
+  pipeline_mode: "simulated" | "production";
+  rules_version: string;
+  references: { name: string; version: string | null }[];
+}
+
 export interface ClinicalReportContent {
+  run_provenance?: ReportRunProvenance | null;
   schema_version?: string;
   executive_summary: string[];
   high_priority_variants: HighPriorityVariant[];

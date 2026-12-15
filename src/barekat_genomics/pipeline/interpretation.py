@@ -10,6 +10,9 @@ from barekat_genomics.ml.features import extract_features
 from barekat_genomics.pipeline.pgx_genes import PHARMACOGENOMIC_GENES
 from barekat_genomics.pipeline.variant_calling import CalledVariant
 
+# Bump when the PGx interpretation or report rules change.
+PGX_RULESET_VERSION = "1"
+
 CLINVAR_SIG_MAP = {
     "pathogenic": "pathogenic",
     "likely_pathogenic": "likely_pathogenic",
@@ -38,6 +41,7 @@ class VariantInterpretation:
     feature_contributions: list[dict] = field(default_factory=list)
     explain_method: str | None = None
     guideline_drugs: list[str] = field(default_factory=list)
+    reference_versions: dict[str, str] = field(default_factory=dict)
 
 
 _classifier = VariantClassifier()
@@ -125,6 +129,7 @@ def interpret_variants(
             ml_score=ml_score,
             interpretation=interpretation_text,
             knowledge_sources=sources,
+            reference_versions=_registry.reference_versions(sources),
             gnomad_af=kb.gnomad_af if kb else None,
             phenotype=kb.phenotype if kb else None,
             model_version=model_ver,

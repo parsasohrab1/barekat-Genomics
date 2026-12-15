@@ -1,6 +1,7 @@
 """Pydantic schemas for the API."""
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -265,8 +266,21 @@ class ClinicalReportMetadata(BaseModel):
     pipeline_version: str | None = None
 
 
+class ReportReference(BaseModel):
+    name: str
+    version: str | None = None
+
+
+class ReportRunProvenance(BaseModel):
+    run_id: UUID
+    pipeline_mode: Literal["simulated", "production"]
+    rules_version: str
+    references: list[ReportReference] = Field(default_factory=list)
+
+
 class ClinicalReportContent(BaseModel):
     schema_version: str = "1.0"
+    run_provenance: ReportRunProvenance | None = None
     executive_summary: list[str] = []
     high_priority_variants: list[HighPriorityVariant] = []
     biomarker_panel: BiomarkerPanel | dict | None = None

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from hashlib import sha256
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -15,6 +16,15 @@ from barekat_genomics.knowledge.loaders import (
     load_pharmgkb_tsv,
 )
 from barekat_genomics.knowledge.models import VariantKnowledge
+
+REFERENCE_FILES = {
+    "dbSNP": "dbsnp.tsv",
+    "PharmGKB": "pharmgkb.tsv",
+    "ClinVar": "clinvar.tsv",
+    "gnomAD": "gnomad.tsv",
+    "CPIC": "cpic.tsv",
+    "CADD/SIFT/PolyPhen": "variant_scores.tsv",
+}
 
 if TYPE_CHECKING:
     from barekat_genomics.pipeline.variant_calling import CalledVariant
@@ -31,6 +41,7 @@ class KnowledgeRegistry:
     def __init__(self, knowledge_dir: Path | None = None) -> None:
         self.knowledge_dir = knowledge_dir or _default_knowledge_dir()
         self._loaded = False
+        self._reference_versions: dict[str, str] = {}
         self._by_rsid: dict[str, VariantKnowledge] = {}
         self._by_pos: dict[str, VariantKnowledge] = {}
         self._cpic_gene_drug: dict[tuple[str, str], dict] = {}
@@ -65,7 +76,23 @@ class KnowledgeRegistry:
             if rec.gene and rec.gene.upper() in cpic_by_gene:
                 self._merge_rsid(rsid, cpic_by_gene[rec.gene.upper()])
 
+        for source, filename in REFERENCE_FILES.items():
+            path = d / filename
+            if path.is_file():
+                with path.open("rb") as stream:
+                    digest = sha256()
+                    for block in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(block)
+                self._reference_versions[source] = f"sha256:{digest.hexdigest()}"
         self._loaded = True
+
+    def reference_versions(self, sources: list[str]) -> dict[str, str]:
+        self._ensure_loaded()
+        return {
+            source: self._reference_versions[source]
+            for source in sources
+            if source in self._reference_versions
+        }
 
     def _merge_rsid(self, rsid: str, rec: VariantKnowledge) -> None:
         existing = self._by_rsid.get(rsid)

@@ -212,6 +212,7 @@ export default function ReportDetailPage() {
 
 
 
+  const provenance = clinical?.run_provenance;
   const executiveSummary = clinical?.executive_summary ?? (report.summary ? [report.summary] : []);
 
   const hpVariants = clinical?.high_priority_variants ?? [];
@@ -413,6 +414,45 @@ export default function ReportDetailPage() {
       )}
 
 
+
+      {report.report_type === "pharmacogenomic" && (
+        <section className="stat-card" aria-labelledby="report-provenance-heading">
+          <h3 id="report-provenance-heading" className="mb-3 text-sm font-semibold text-slate-800">
+            Report provenance
+          </h3>
+          <dl className="space-y-2 text-sm text-slate-700">
+            <div>
+              <dt className="font-medium">Run ID</dt>
+              <dd className="break-all">{provenance?.run_id ?? "Not recorded"}</dd>
+            </div>
+            <div>
+              <dt className="font-medium">Processing mode</dt>
+              <dd>
+                {provenance?.pipeline_mode === "simulated" ? "Simulated" :
+                  provenance?.pipeline_mode === "production" ? "Production" : "Not recorded"}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-medium">PGx rules version</dt>
+              <dd>{provenance?.rules_version ?? "Not recorded"}</dd>
+            </div>
+            <div>
+              <dt className="font-medium">Reference sources</dt>
+              <dd>
+                {provenance?.references.length ? (
+                  <ul className="space-y-1">
+                    {provenance.references.map(({ name, version }) => (
+                      <li key={JSON.stringify([name, version])} className="break-all">
+                        {name} · {version ?? "Version not recorded"}
+                      </li>
+                    ))}
+                  </ul>
+                ) : provenance ? "No references recorded for this run" : "Not recorded"}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      )}
 
       {/* Executive summary */}
 
