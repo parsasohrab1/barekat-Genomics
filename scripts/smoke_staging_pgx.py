@@ -39,7 +39,7 @@ def run_smoke_test(page):
         has=page.locator('option[value="pharmacogenomics"]'),
     ).select_option("pharmacogenomics")
     page.get_by_role("combobox").filter(
-        has=page.get_by_role("option", name=f"{sample_id} ({patient_id})", exact=True),
+        has=page.locator("option").filter(has_text=sample_id),
     ).select_option(label=f"{sample_id} ({patient_id})")
     expect(page.get_by_role("checkbox", name="Run through the Celery queue")).to_be_checked()
 
@@ -81,7 +81,7 @@ def run_smoke_test(page):
 
 if __name__ == "__main__":
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = playwright.chromium.launch(channel=os.getenv("STAGING_SMOKE_BROWSER_CHANNEL") or None)
         page = browser.new_page(base_url=os.getenv("STAGING_SMOKE_URL", "http://localhost:8000"))
         run_smoke_test(page)
         browser.close()
