@@ -1,0 +1,82 @@
+{
+  "description": "Public reference downloads. SHA-256 values describe the downloaded bytes.",
+  "files": [
+    {
+      "name": "137-PGx-sample-table-8-1-25-V3.xlsx",
+      "bytes": 114512,
+      "sha256": "cd2412f75e81ecfe682fd77d45eef77f3050d2c6354576a2820b86ff7d679d0a",
+      "source": "https://www.cdc.gov/lab-quality/media/files/2025/08/137-PGx-sample-table-8-1-25-V3.xlsx",
+      "storage": "repository"
+    },
+    {
+      "name": "CYP2C8-CYP2C9-and-CYP2C19-results-by-test-method.xlsx",
+      "bytes": 84010,
+      "sha256": "8856917a6cbd4c98666a51dcf5f03cbb149d8aad779aadecfde2a23f4f1cb3bb",
+      "source": "https://www.cdc.gov/lab-quality/media/files/2024/08/CYP2C8-CYP2C9-and-CYP2C19-results-by-test-method.xlsx",
+      "storage": "repository"
+    },
+    {
+      "name": "Consolidated_PGx-HLA_table_1-22-25-V4.xlsx",
+      "bytes": 162599,
+      "sha256": "c66174befa7a7bbb6cfaf174cc500a269565407807467204bd7bc6eaae3be109",
+      "source": "https://www.cdc.gov/lab-quality/media/files/2025/08/Consolidated_PGx-HLA_table_1-22-25-V4.xlsx",
+      "storage": "repository"
+    },
+    {
+      "name": "GDC-open-masked-somatic.maf.gz",
+      "bytes": 39235,
+      "sha256": "4174963ab62a6372c07b023da2c595712c6c8faae6d4eb2589eb7880fc1b63c0",
+      "source": "https://api.gdc.cancer.gov/data/ac41ae60-d14c-49d8-b1d8-9681b867272c",
+      "storage": "local download only"
+    },
+    {
+      "name": "GIAB_README_v4.2.1.txt",
+      "bytes": 19920,
+      "sha256": "70e7d8cd54119c40e1be946574ce1b91db835af594809466bcf7d3727eaa9699",
+      "source": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/README.md",
+      "storage": "repository"
+    },
+    {
+      "name": "HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+      "bytes": 156252944,
+      "sha256": "adb4d4a50048aa13353a06b84fcfcbca09a5d17525efaa4cea44f8822e81175c",
+      "source": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+      "storage": "local download only"
+    },
+    {
+      "name": "HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+      "bytes": 11494021,
+      "sha256": "fba9a57c36ec88e5d14ea3e259c8866c7935f4998d3ec0fa2d6c3962da5b5575",
+      "source": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+      "storage": "local download only"
+    },
+    {
+      "name": "HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed.gz",
+      "bytes": 3814098,
+      "sha256": "70af4b049dd8b243bfcd1e9c7bad1d29ee8e571e662ed27ec210060f763a5e4f",
+      "source": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed.gz",
+      "storage": "local download only"
+    },
+    {
+      "name": "Supplemental-Table-2-6-15-21_SH_HR.xlsx",
+      "bytes": 161759,
+      "sha256": "056b485a396aee6277d973a09dc1fc0b96eb6b0bf38e2028ac9fccf283565da1",
+      "source": "https://www.cdc.gov/lab-quality/media/files/2024/08/Supplemental-Table-2-6-15-21_SH_HR.xlsx",
+      "storage": "repository"
+    },
+    {
+      "name": "cpic-data.tsv",
+      "bytes": 96885,
+      "sha256": "bc55df6a89545c424569b6a10b48718546561921cbacd4f713583d4b67a98d16",
+      "source": "https://raw.githubusercontent.com/cpicpgx/cpic-data/main/data.tsv",
+      "storage": "repository"
+    },
+    {
+      "name": "wbbsite-data-Supplemental-table-2-final_AG-rev-edit-8-12-22.xlsx",
+      "bytes": 45756,
+      "sha256": "ab35707b41eeed1fb337ef4ed807acba7fb62bd46656ec07128aeda7c8078081",
+      "source": "https://www.cdc.gov/lab-quality/media/files/2024/08/wbbsite-data-Supplemental-table-2-final_AG-rev-edit-8-12-22.xlsx",
+      "storage": "repository"
+    }
+  ]
+}
