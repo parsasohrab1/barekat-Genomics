@@ -7,6 +7,7 @@ import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 
 import App from "./App";
+import { LocaleProvider } from "./context/LocaleContext";
 
 import "./index.css";
 
@@ -18,11 +19,13 @@ createRoot(document.getElementById("root")!).render(
 
     <BrowserRouter>
 
+      <LocaleProvider>
       <AuthProvider>
 
         <App />
 
       </AuthProvider>
+      </LocaleProvider>
 
     </BrowserRouter>
 

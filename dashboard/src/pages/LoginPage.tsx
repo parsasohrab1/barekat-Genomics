@@ -1,89 +1,47 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { Activity, LogIn } from "lucide-react";
+import { Globe2, LogIn } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useLocale } from "../context/LocaleContext";
 import { ApiClientError } from "../lib/api";
+import BrandMark from "../components/BrandMark";
+import HelixArtwork from "../components/HelixArtwork";
 
 export default function LoginPage() {
   const { user, login } = useAuth();
+  const { t, toggle } = useLocale();
   const location = useLocation();
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname ?? "/";
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  if (user) {
-    return <Navigate to={from} replace />;
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
+  if (user) return <Navigate to={from} replace />;
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
     setSubmitting(true);
-    try {
-      await login(email, password);
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Login failed");
-    } finally {
-      setSubmitting(false);
-    }
+    try { await login(email, password); }
+    catch (err) { setError(err instanceof ApiClientError ? err.message : t("loadError")); }
+    finally { setSubmitting(false); }
   }
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-bl from-slate-900 via-slate-800 to-brand-900 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
-        <div className="mb-8 flex flex-col items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600">
-            <Activity className="h-6 w-6 text-white" />
-          </div>
-          <h1 className="text-xl font-bold text-slate-800">MYGEN</h1>
-          <p className="text-sm text-slate-500">Sign in to the genomics platform</p>
+  return <main className="login-shell">
+    <div className="login-card">
+      <div className="login-art" aria-hidden="true"><div className="hero-grid"/><HelixArtwork/></div>
+      <div className="login-content">
+        <div className="login-brand">
+          <BrandMark/><strong dir="ltr">MYGEN</strong>
+          <button type="button" className="language-toggle" onClick={toggle} aria-label={t("language")}><Globe2 size={17}/>{t("language")}</button>
         </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
-              placeholder="admin@mygen.local"
-              dir="ltr"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
-              dir="ltr"
-            />
-          </div>
-
-          {error && <p className="text-sm text-rose-600">{error}</p>}
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
-          >
-            <LogIn className="h-4 w-4" />
-            {submitting ? "Signing in..." : "Sign in"}
-          </button>
+        <h1>{t("loginTitle")}</h1><p className="login-desc">{t("loginDesc")}</p>
+        <form onSubmit={handleSubmit} className="login-form">
+          <label>{t("email")}<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@mygen.local" dir="ltr"/></label>
+          <label>{t("password")}<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} dir="ltr"/></label>
+          {error && <p className="error-banner" role="alert">{error}</p>}
+          <button type="submit" className="primary-action" disabled={submitting}><LogIn size={18}/>{submitting?t("signingIn"):t("signIn")}</button>
         </form>
-
-        <div className="mt-6 rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
-          <p className="font-medium text-slate-600">Example login</p>
-          <p className="mt-1" dir="ltr">admin@mygen.local / admin123</p>
-        </div>
+        {document.querySelector('meta[name="mygen-demo"]') && <div className="demo-credentials"><strong>{t("demoLogin")}</strong><span dir="ltr">admin@mygen.local / admin123</span></div>}
       </div>
     </div>
-  );
+  </main>;
 }

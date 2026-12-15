@@ -82,8 +82,7 @@ const samples=patients.map((p,i)=>({id:"00000000-0000-4000-8000-00000000020"+i,p
  let body=await unpack(a);
  if(a.type==="text/html"){
   let html=new TextDecoder().decode(body);
-  const label=(env?.MYGEN_SUPABASE_URL || env?.MYGEN_API_ORIGIN)?"Cloudflare · Database demo · No clinical data":"Cloudflare · Read-only demo · No clinical data";
-  html=html.replace("<body>",'<body><div style="position:fixed;bottom:8px;right:8px;z-index:99999;background:#17324d;color:white;padding:7px 12px;border-radius:8px;font:12px sans-serif">'+label+'</div>');
+  html=html.replace("</head>",'<meta name="mygen-demo" content="true"></head>');
   body=html;
  }
  return new Response(req.method==="HEAD"?null:body,{headers:{"Content-Type":a.type,"X-Content-Type-Options":"nosniff","Cache-Control":a.type==="text/html"?"no-store":"public, max-age=3600"}});

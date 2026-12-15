@@ -6,7 +6,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 dist = root / "dashboard" / "dist"
-types = {".js": "application/javascript", ".css": "text/css", ".html": "text/html", ".svg": "image/svg+xml"}
+types = {".js": "application/javascript", ".css": "text/css", ".html": "text/html", ".svg": "image/svg+xml", ".ttf": "font/ttf", ".txt": "text/plain"}
 assets = {
     "/" + str(p.relative_to(dist)): {
         "type": types.get(p.suffix, "application/octet-stream"),

@@ -1,94 +1,52 @@
 import { NavLink } from "react-router-dom";
-import {
-  LayoutDashboard,
-  Users,
-  FlaskConical,
-  GitBranch,
-  FileText,
-  Dna,
-  Settings,
-  ChevronLeft,
-  Activity,
-  ScrollText,
-  ClipboardCheck,
-  Presentation,
-} from "lucide-react";
+import { LayoutDashboard, Users, FlaskConical, GitBranch, FileText, Dna, Settings,
+  PanelRightClose, PanelRightOpen, Activity, ScrollText, ClipboardCheck, Presentation, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useLocale, type MessageKey } from "../../context/LocaleContext";
+import BrandMark from "../BrandMark";
 
+const all = ["physician", "clinician", "analyst", "geneticist", "lab_tech", "admin"];
 const navItems = [
-  { to: "/", icon: LayoutDashboard, label: "Dashboard", roles: ["physician", "clinician", "analyst", "geneticist", "lab_tech", "admin"] },
-  { to: "/demo-studio", icon: Presentation, label: "Demo Studio", roles: ["admin"] },
-  { to: "/patients", icon: Users, label: "Patients", roles: ["physician", "clinician", "analyst", "geneticist", "lab_tech", "admin"] },
-  { to: "/samples", icon: FlaskConical, label: "Samples", roles: ["lab_tech", "admin"] },
-  { to: "/pipeline", icon: GitBranch, label: "Pipeline", roles: ["lab_tech", "admin"] },
-  { to: "/reports", icon: FileText, label: "Reports", roles: ["physician", "clinician", "analyst", "geneticist", "admin"] },
-  { to: "/review", icon: ClipboardCheck, label: "Pending approval", roles: ["analyst", "geneticist", "admin"] },
-  { to: "/variants", icon: Dna, label: "Variants", roles: ["physician", "clinician", "analyst", "geneticist", "admin"] },
-  { to: "/billing", icon: Activity, label: "Subscription", roles: ["admin"] },
-  { to: "/compliance", icon: ScrollText, label: "Compliance", roles: ["admin", "analyst", "geneticist"] },
-  { to: "/audit", icon: ScrollText, label: "Audit", roles: ["admin"] },
-  { to: "/settings", icon: Settings, label: "Settings", roles: ["admin"] },
-];
-
+  { to: "/", icon: LayoutDashboard, label: "dashboard", roles: all },
+  { to: "/demo-studio", icon: Presentation, label: "studio", roles: ["admin"] },
+  { to: "/patients", icon: Users, label: "patients", roles: all },
+  { to: "/samples", icon: FlaskConical, label: "samples", roles: ["lab_tech", "admin"] },
+  { to: "/pipeline", icon: GitBranch, label: "pipeline", roles: ["lab_tech", "admin"] },
+  { to: "/reports", icon: FileText, label: "reports", roles: ["physician", "clinician", "analyst", "geneticist", "admin"] },
+  { to: "/review", icon: ClipboardCheck, label: "review", roles: ["analyst", "geneticist", "admin"] },
+  { to: "/variants", icon: Dna, label: "variants", roles: ["physician", "clinician", "analyst", "geneticist", "admin"] },
+  { to: "/billing", icon: Activity, label: "subscription", roles: ["admin"] },
+  { to: "/compliance", icon: ScrollText, label: "compliance", roles: ["admin", "analyst", "geneticist"] },
+  { to: "/audit", icon: ScrollText, label: "audit", roles: ["admin"] },
+  { to: "/settings", icon: Settings, label: "settings", roles: ["admin"] },
+] as const;
 interface SidebarProps {
-  collapsed: boolean;
-  onToggle: () => void;
+  collapsed: boolean; mobileOpen: boolean; onToggle: () => void; onClose: () => void;
 }
-
-export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
+export default function Sidebar({ collapsed, mobileOpen, onToggle, onClose }: SidebarProps) {
   const { user } = useAuth();
-  const visibleItems = navItems.filter((item) => user && item.roles.includes(user.role));
-
-  return (
-    <aside
-      className={`fixed top-0 right-0 z-40 flex h-screen flex-col bg-sidebar text-slate-300 transition-all duration-300 ${
-        collapsed ? "w-[72px]" : "w-64"
-      }`}
-    >
-      <div className="flex h-16 items-center gap-3 border-b border-slate-700/50 px-4">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600">
-          <Activity className="h-5 w-5 text-white" />
-        </div>
-        {!collapsed && (
-          <div className="overflow-hidden">
-            <p className="truncate text-sm font-bold text-white">MYGEN</p>
-            <p className="truncate text-[10px] text-slate-400">Genomics platform</p>
-          </div>
-        )}
+  const { t } = useLocale();
+  return <>
+    {mobileOpen && <button className="nav-scrim" aria-label={t("menu")} onClick={onClose}/>}
+    <aside className={`app-sidebar ${collapsed ? "is-collapsed" : ""} ${mobileOpen ? "is-open" : ""}`}>
+      <div className="sidebar-brand">
+        <BrandMark/>
+        <div className="brand-word"><strong dir="ltr">MYGEN</strong><span>{t("platform")}</span></div>
+        <button className="mobile-close" onClick={onClose} aria-label={t("menu")}><X size={20}/></button>
       </div>
-
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        {visibleItems.map(({ to, icon: Icon, label }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === "/"}
-            className={({ isActive }) =>
-              `group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
-                isActive
-                  ? "bg-sidebar-active text-white shadow-sm"
-                  : "text-slate-400 hover:bg-sidebar-hover hover:text-white"
-              }`
-            }
-          >
-            <Icon className="h-5 w-5 shrink-0" />
-            {!collapsed && <span>{label}</span>}
-          </NavLink>
-        ))}
+      <nav className="sidebar-nav" aria-label={t("menu")}>
+        {navItems.filter(item => user && (item.roles as readonly string[]).includes(user.role)).map(({to,icon: Icon,label}) =>
+          <NavLink key={to} to={to} end={to === "/"} onClick={onClose} title={t(label as MessageKey)}
+            className={({isActive}) => `sidebar-link ${isActive ? "is-active" : ""}`}>
+            <Icon size={20} strokeWidth={1.8} aria-hidden="true"/><span>{t(label as MessageKey)}</span>
+          </NavLink>)}
       </nav>
-
-      <div className="border-t border-slate-700/50 p-3">
-        <button
-          onClick={onToggle}
-          className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-400 transition-colors hover:bg-sidebar-hover hover:text-white"
-          aria-label="Collapse sidebar"
-        >
-          <ChevronLeft
-            className={`h-4 w-4 transition-transform duration-300 ${collapsed ? "rotate-180" : ""}`}
-          />
-          {!collapsed && <span>Collapse</span>}
+      <div className="sidebar-footer">
+        <button onClick={onToggle} aria-label={t(collapsed ? "expand" : "collapse")} title={t(collapsed ? "expand" : "collapse")}>
+          {collapsed ? <PanelRightOpen size={19}/> : <PanelRightClose size={19}/>}
+          <span>{t(collapsed ? "expand" : "collapse")}</span>
         </button>
       </div>
     </aside>
-  );
+  </>;
 }

@@ -1,118 +1,134 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Users, FlaskConical, GitBranch, FileText, Dna, Pill, RefreshCw, Search } from "lucide-react";
-import { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Legend } from "recharts";
+import { Users, FlaskConical, GitBranch, FileText, Dna, Pill, RefreshCw, Search, Activity, ArrowUpRight, ListFilter } from "lucide-react";
+import { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Legend, PieChart, Pie, Cell } from "recharts";
 import { getDashboardAnalytics, type DashboardAnalytics } from "../lib/api";
-import { formatDateTime } from "../lib/format";
+import { useLocale, type MessageKey } from "../context/LocaleContext";
+import HelixArtwork from "../components/HelixArtwork";
 
 type Days = 7 | 30 | 90;
+const colors = ["#0f9f92", "#6474dc", "#e7a544", "#dc6476"];
 export default function DashboardPage() {
-  const [days, setDays] = useState<Days>(30);
-  const [input, setInput] = useState("");
-  const [search, setSearch] = useState("");
-  const [data, setData] = useState<DashboardAnalytics | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [auto, setAuto] = useState(true);
-  const [revision, setRevision] = useState(0);
-
+  const {locale,t} = useLocale();
+  const [days,setDays] = useState<Days>(30);
+  const [input,setInput] = useState("");
+  const [search,setSearch] = useState("");
+  const [data,setData] = useState<DashboardAnalytics|null>(null);
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState(false);
+  const [auto,setAuto] = useState(true);
+  const [revision,setRevision] = useState(0);
   useEffect(() => {
-    const timer = window.setTimeout(() => setSearch(input.trim()), 300);
+    const timer=window.setTimeout(() => setSearch(input.trim()),300);
     return () => window.clearTimeout(timer);
-  }, [input]);
-
+  },[input]);
   useEffect(() => {
-    let active = true;
-    setBusy(true);
-    getDashboardAnalytics(days, search).then(result => {
-      if (active) { setData(result); setError(""); }
-    }).catch(() => {
-      if (active) { setData(null); setError("Unable to load analytics. Please retry."); }
-    }).finally(() => { if (active) setBusy(false); });
-    return () => { active = false; };
-  }, [days, search, revision]);
-
-  const refresh = useCallback(() => setRevision(r => r + 1), []);
+    let active=true;setBusy(true);
+    getDashboardAnalytics(days,search).then(result => {
+      if(active){setData(result);setError(false);}
+    }).catch(() => {if(active){setData(null);setError(true);}})
+      .finally(() => {if(active)setBusy(false);});
+    return () => {active=false;};
+  },[days,search,revision]);
+  const refresh=useCallback(() => setRevision(r => r+1),[]);
   useEffect(() => {
-    if (!auto) return;
-    const timer = window.setInterval(refresh, 30000);
+    if(!auto)return;
+    const timer=window.setInterval(refresh,30000);
     return () => window.clearInterval(timer);
-  }, [auto, refresh]);
-
-  const cards = [
-    { label: "Patients", value: data?.counts.total_patients, icon: Users, path: "/patients" },
-    { label: "Samples", value: data?.counts.total_samples, icon: FlaskConical, path: "/samples" },
-    { label: "Active pipelines", value: data?.counts.active_pipelines, icon: GitBranch, path: "/pipeline" },
-    { label: "Completed reports", value: data?.counts.completed_reports, icon: FileText, path: "/reports" },
-    { label: "Variants", value: data?.counts.variants_detected, icon: Dna, path: "/variants" },
-    { label: "Drug recommendations", value: data?.counts.drug_recommendations, icon: Pill, path: "/reports" },
-  ];
-  return <div className="space-y-6">
-    <section className="flex flex-wrap items-center justify-between gap-4">
-      <div><p className="text-xs font-semibold uppercase tracking-widest text-cyan-700">MYGEN analytics</p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-800">Genomics dashboard</h1>
-        <p className="text-sm text-slate-500">Daily activity in UTC · selected time range</p></div>
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="text-sm text-slate-600">Time range
-          <select className="ml-2 rounded-lg border border-slate-200 bg-white p-2" value={days}
-            onChange={e => setDays(Number(e.target.value) as Days)}>
-            <option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option>
+  },[auto,refresh]);
+  const number=(n: number) => n.toLocaleString(locale === "fa" ? "fa-IR" : "en-US");
+  const statusLabel=(s: string) => {
+    const keys: Record<string,MessageKey>={completed:"completedStatus",pending:"pendingStatus",running:"runningStatus",failed:"failedStatus"};
+    return keys[s] ? t(keys[s]) : s;
+  };
+  const cards=[
+    {label:"patients",value:data?.counts.total_patients,icon:Users,path:"/patients",tone:"teal"},
+    {label:"samples",value:data?.counts.total_samples,icon:FlaskConical,path:"/samples",tone:"blue"},
+    {label:"active",value:data?.counts.active_pipelines,icon:GitBranch,path:"/pipeline",tone:"violet"},
+    {label:"completed",value:data?.counts.completed_reports,icon:FileText,path:"/reports",tone:"teal"},
+    {label:"variants",value:data?.counts.variants_detected,icon:Dna,path:"/variants",tone:"blue"},
+    {label:"recommendations",value:data?.counts.drug_recommendations,icon:Pill,path:"/reports",tone:"violet"},
+  ] as const;
+  const status=data?.pipeline_status || [];
+  const total=status.reduce((n,s)=>n+s.count,0);
+  return <div className="dashboard-stack">
+    <section className="overview-hero">
+      <div className="hero-grid" aria-hidden="true"/>
+      <div className="hero-copy">
+        <div className="hero-eyebrow"><Activity size={15}/><span>MYGEN · {t("analytics")}</span></div>
+        <h1>{t("heroTitle")}</h1>
+        {document.querySelector('meta[name="mygen-demo"]') && <span className="demo-badge">{t("demoData")}</span>}
+        <p>{t("heroSubtitle")}</p>
+      </div>
+      <HelixArtwork/>
+    </section>
+    <section className="dashboard-toolbar" aria-label={t("selected")}>
+      <div className="section-label"><span className="section-icon"><ListFilter size={17}/></span><strong>{t("overview")}</strong></div>
+      <div className="toolbar-actions">
+        <label className="period-control"><span>{t("period")}</span>
+          <select value={days} onChange={e=>setDays(Number(e.target.value) as Days)}>
+            <option value={7}>{t("days7")}</option><option value={30}>{t("days30")}</option><option value={90}>{t("days90")}</option>
           </select>
         </label>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={auto}
-          onChange={e => setAuto(e.target.checked)} /> Auto refresh</label>
-        <button className="btn-primary flex items-center gap-2" onClick={refresh} disabled={busy}>
-          <RefreshCw size={16} className={busy ? "animate-spin" : ""} /> Refresh
-        </button>
+        <label className="auto-control"><input type="checkbox" checked={auto} onChange={e=>setAuto(e.target.checked)}/>{t("auto")}</label>
+        <button className="primary-action" onClick={refresh} disabled={busy}><RefreshCw size={16} className={busy?"spin":""}/>{t("refresh")}</button>
       </div>
     </section>
-    {error && <div role="alert" className="rounded-lg bg-amber-50 p-3 text-amber-800">{error}</div>}
-    <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" aria-label="Period statistics">
-      {cards.map(({ label, value, icon: Icon, path }) => <Link key={label} to={path} className="stat-card hover:shadow-md">
-        <div className="flex items-start justify-between gap-2">
-          <div><p className="text-sm text-slate-500">{label}</p>
-          <p className="mt-1 text-2xl font-bold text-slate-800">{value === undefined ? "—" : value.toLocaleString()}</p></div>
-          <span className="rounded-xl bg-cyan-600 p-3 text-white"><Icon size={20} /></span>
-        </div></Link>)}
+    {error && <div role="alert" className="error-banner">{t("loadError")}</div>}
+    <section className="metrics-grid" aria-label={t("overview")} aria-busy={busy}>
+      {cards.map(({label,value,icon:Icon,path,tone})=><Link className={`metric-card tone-${tone}`} to={path} key={label}>
+        <div className="metric-top"><span className="metric-icon"><Icon size={20} strokeWidth={1.8}/></span><ArrowUpRight className="metric-arrow" size={16}/></div>
+        <strong className="metric-value">{value===undefined?"—":number(value)}</strong>
+        <span className="metric-label">{t(label)}</span>
+      </Link>)}
     </section>
-    <section className="stat-card">
-      <h2 className="text-base font-semibold text-slate-800">Daily activity</h2>
-      <p className="mb-4 text-sm text-slate-500">Samples, reports and pipeline jobs created per day</p>
-      {data && <ResponsiveContainer width="100%" height={280}>
-        <BarChart data={data.series}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-          <XAxis dataKey="date" tickFormatter={v => String(v).slice(5)} tick={{ fontSize: 11 }} minTickGap={24} />
-          <YAxis allowDecimals={false} /><Tooltip /><Legend />
-          <Bar dataKey="samples" name="Samples" fill="#0891b2" />
-          <Bar dataKey="reports" name="Reports" fill="#6366f1" />
-          <Bar dataKey="jobs" name="Jobs" fill="#10b981" />
-        </BarChart>
-      </ResponsiveContainer>}
-    </section>
-    <section className="stat-card">
-      <h2 className="text-base font-semibold text-slate-800">Pipeline status</h2>
-      <div className="mt-3 flex flex-wrap gap-3">
-        {data?.pipeline_status.length ? data.pipeline_status.map(s =>
-          <span key={s.status} className="rounded-full bg-slate-100 px-3 py-1 text-sm">{s.status} · {s.count}</span>
-        ) : <p className="text-sm text-slate-500">No jobs in this period.</p>}
+    <div className="analytics-grid">
+      <section className="panel chart-panel">
+        <div className="panel-heading"><div><h2>{t("activity")}</h2><p>{t("activityDesc")}</p></div><span className="panel-symbol"><Activity size={18}/></span></div>
+        <div className="chart-area" dir="ltr">
+          {data ? <ResponsiveContainer width="100%" height={260}>
+            <BarChart data={data.series} margin={{top:12,right:8,left:-25,bottom:0}} barGap={2}>
+              <CartesianGrid vertical={false} stroke="#e5edf1" strokeDasharray="3 4"/>
+              <XAxis dataKey="date" tickFormatter={v=>String(v).slice(5)} tick={{fontSize:11,fill:"#64748b"}} axisLine={false} tickLine={false} minTickGap={22}/>
+              <YAxis allowDecimals={false} tick={{fontSize:11,fill:"#64748b"}} axisLine={false} tickLine={false}/>
+              <Tooltip contentStyle={{borderRadius:12,border:"1px solid #dce7eb"}}/>
+              <Legend wrapperStyle={{fontSize:12,paddingTop:12}}/>
+              <Bar dataKey="samples" name={t("samples")} fill="#0f9f92" radius={[4,4,0,0]} maxBarSize={18}/>
+              <Bar dataKey="reports" name={t("reports")} fill="#6474dc" radius={[4,4,0,0]} maxBarSize={18}/>
+              <Bar dataKey="jobs" name={t("jobs")} fill="#5aa8dc" radius={[4,4,0,0]} maxBarSize={18}/>
+            </BarChart>
+          </ResponsiveContainer> : <p className="empty-chart">{busy?t("loading"):t("noData")}</p>}
+        </div>
+      </section>
+      <section className="panel status-panel">
+        <div className="panel-heading"><div><h2>{t("status")}</h2><p>{t("statusDesc")}</p></div></div>
+        {total ? <>
+          <div className="donut-wrap" dir="ltr">
+            <ResponsiveContainer width="100%" height={165}>
+              <PieChart><Pie data={status} dataKey="count" nameKey="status" innerRadius={53} outerRadius={73} paddingAngle={3} stroke="none">
+                {status.map((s,i)=><Cell key={s.status} fill={colors[i%colors.length]}/>)}
+              </Pie><Tooltip formatter={(v,n)=>[v,statusLabel(String(n))]}/></PieChart>
+            </ResponsiveContainer>
+            <div className="donut-center"><strong>{number(total)}</strong><small>{t("total")}</small></div>
+          </div>
+          <div className="status-list">{status.map((s,i)=><div key={s.status}>
+            <span className="status-dot" style={{background:colors[i%colors.length]}}/><span>{statusLabel(s.status)}</span><strong>{number(s.count)}</strong>
+          </div>)}</div>
+        </> : <p className="empty-chart">{busy?t("loading"):t("noData")}</p>}
+      </section>
+    </div>
+    <section className="panel activity-panel">
+      <div className="panel-heading activity-heading"><div><h2>{t("recent")}</h2><p>{t("selected")}</p></div>
+        <label className="search-control"><Search size={17}/><input value={input} onChange={e=>setInput(e.target.value)} maxLength={100}
+          placeholder={t("search")} aria-label={t("search")}/></label>
       </div>
-    </section>
-    <section className="stat-card">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-slate-800">Activity search</h2>
-        <label className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2">
-          <Search size={16} className="text-slate-400" />
-          <input className="outline-none" value={input} maxLength={100} onChange={e => setInput(e.target.value)}
-            placeholder="Search label or status" aria-label="Search activity" />
-        </label>
-      </div>
-      {busy && <p className="text-sm text-slate-500">Loading…</p>}
-      {!busy && data?.activity.length === 0 && <p className="text-sm text-slate-500">No matching activity.</p>}
-      <div className="space-y-2">{data?.activity.map(a => <Link key={a.kind + a.id}
-        to={a.kind === "report" ? `/reports/${a.id}` : "/pipeline"}
-        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 px-4 py-3 hover:bg-slate-50">
-        <span className="font-medium text-slate-800">{a.title}</span>
-        <span className="flex gap-3 text-xs text-slate-500"><span>{a.status}</span>{formatDateTime(a.date)}</span>
+      {busy && <p className="empty-chart" role="status">{t("loading")}</p>}
+      {!busy && !data?.activity.length && <p className="empty-chart">{t("noData")}</p>}
+      <div className="activity-list">{data?.activity.map(a=><Link key={a.kind+a.id}
+        to={a.kind==="report"?`/reports/${a.id}`:"/pipeline"} className="activity-row">
+        <span className="activity-icon">{a.kind==="report"?<FileText size={17}/>:<GitBranch size={17}/>}</span>
+        <strong dir="auto">{a.title}</strong><span className="activity-status">{statusLabel(a.status)}</span>
+        <time dateTime={a.date}>{new Date(a.date).toLocaleString(locale==="fa"?"fa-IR":"en-US")}</time>
       </Link>)}</div>
     </section>
   </div>;

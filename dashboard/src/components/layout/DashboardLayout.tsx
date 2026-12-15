@@ -1,35 +1,24 @@
-import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
 
 export default function DashboardLayout() {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const sidebarWidth = sidebarCollapsed ? "mr-[72px]" : "mr-64";
-
-  return (
-    <div className="min-h-screen bg-slate-50">
-      <Sidebar
-        collapsed={sidebarCollapsed}
-        onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
-      />
-
-      {/* Mobile overlay */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-
-      <div className={`transition-all duration-300 ${sidebarWidth}`}>
-        <Header onMenuClick={() => setMobileOpen(!mobileOpen)} />
-        <main className="p-6">
-          <Outlet />
-        </main>
-      </div>
+  const { pathname } = useLocation();
+  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const close = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileOpen(false); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [mobileOpen]);
+  return <div className={`app-shell ${collapsed ? "nav-collapsed" : ""}`}>
+    <Sidebar collapsed={collapsed && !mobileOpen} mobileOpen={mobileOpen} onToggle={() => setCollapsed(v => !v)} onClose={() => setMobileOpen(false)}/>
+    <div className="app-content">
+      <Header onMenuClick={() => setMobileOpen(true)}/>
+      <main className="app-main"><Outlet/></main>
     </div>
-  );
+  </div>;
 }
