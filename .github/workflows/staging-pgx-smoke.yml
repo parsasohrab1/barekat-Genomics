@@ -36,8 +36,18 @@ jobs:
         run: |
           cp .env.staging.example .env.staging
           docker compose up -d --build
-          curl --retry 30 --retry-all-errors --retry-delay 3 --max-time 5 \
-            --fail --silent --show-error http://localhost:8000/api/v1/health/live
+          for attempt in {1..30}; do
+            if curl --fail --silent --max-time 5 http://localhost:8000/api/v1/health/live; then
+              break
+            fi
+            if ! docker compose ps --status running --services api | grep -qx api; then
+              exit 1
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              exit 1
+            fi
+            sleep 3
+          done
           docker compose exec -T api python - < scripts/seed_users.py
       - name: Run simulated PGx browser smoke test
         run: python scripts/smoke_staging_pgx.py

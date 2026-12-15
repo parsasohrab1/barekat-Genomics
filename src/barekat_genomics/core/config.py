@@ -3,6 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -117,6 +118,14 @@ class Settings(BaseSettings):
     sentry_release: str = ""
     sentry_traces_sample_rate: float = 0.1
     sentry_profiles_sample_rate: float = 0.0
+
+    @field_validator("database_url")
+    @classmethod
+    def select_postgresql_driver(cls, url: str) -> str:
+        # The project installs psycopg2, while SQLAlchemy 2.1 defaults to psycopg.
+        if url.startswith("postgresql://"):
+            return url.replace("postgresql://", "postgresql+psycopg2://", 1)
+        return url
 
     @property
     def is_production(self) -> bool:
