@@ -107,6 +107,21 @@ For every test run, record:
 
 Do not place confidential partner names, patient identifiers, or restricted data in this public repository. Store sensitive evidence in the partner's approved quality system and publish only a sanitized evidence summary.
 
+### Staging PGx engineering evidence
+
+A successful GitHub Actions run of **Staging PGx smoke test** publishes the
+`pgx-staging-smoke-evidence` artifact for 30 days. Open the workflow run summary
+and download it from **Artifacts**. Its JSON records the checked-out Git commit,
+the running container image IDs, the synthetic input checksum, the worker run
+ID, the report provenance and review status, and the checks completed. It
+contains no report body, input sequence, credentials, or patient identifiers.
+For a failed check, use that run's job logs to diagnose the failure.
+
+The scope is limited to engineering verification in a disposable simulated CI
+environment. The legacy and failed-status display checks use fixture responses.
+Laboratory validation, independent PGx concordance, and witnessed acceptance
+are recorded through the relevant-environment protocol above.
+
 ## 7. TRL 5 sign-off
 
 A module may be marked TRL 5 only when all applicable shared and module-specific tests pass, evidence is reproducible, deviations are closed or formally accepted, and the relevant-environment owner signs the report. The integrated product may be marked TRL 5 only after all three clinical modules and shared platform gates have independently passed.

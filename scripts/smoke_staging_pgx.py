@@ -1,15 +1,23 @@
 """Exercise the simulated staging stack from the dashboard."""
 
+import json
 import os
 import re
+from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
+from time import monotonic
 from uuid import uuid4
 
 from playwright.sync_api import expect, sync_playwright
 
 
-def run_smoke_test(page):
+SYNTHETIC_FASTQ = b"@synthetic-read\nACGT\n+\nIIII\n"
+
+
+def run_smoke_test(page, *, evidence_path=None):
+    start = monotonic()
+    started_at = datetime.now(timezone.utc)
     suffix = uuid4().hex[:12]
     patient_id = f"PGX-SMOKE-P-{suffix}"
     sample_id = f"PGX-SMOKE-S-{suffix}"
@@ -31,7 +39,7 @@ def run_smoke_test(page):
     page.locator('input[type="file"]').set_input_files({
         "name": "synthetic.fastq",
         "mimeType": "text/plain",
-        "buffer": b"@synthetic-read\nACGT\n+\nIIII\n",
+        "buffer": SYNTHETIC_FASTQ,
     })
     page.get_by_role("button", name="Upload", exact=True).click()
     expect(page.get_by_role("cell", name=sample_id, exact=True)).to_be_visible()
@@ -91,8 +99,14 @@ def run_smoke_test(page):
     ).or_(page.get_by_text("Ready for final approval", exact=True))).to_be_visible()
 
     # Emulate the payload of a report created before provenance was introduced.
-    report["clinical_content"].pop("run_provenance")
-    page.route(f"**/api/v1/reports/{report['id']}", lambda route: route.fulfill(json=report))
+    legacy_report = {
+        **report,
+        "clinical_content": {
+            key: value for key, value in report["clinical_content"].items()
+            if key != "run_provenance"
+        },
+    }
+    page.route(f"**/api/v1/reports/{report['id']}", lambda route: route.fulfill(json=legacy_report))
     page.reload()
     expect(page.get_by_text("Executive summary", exact=True)).to_be_visible()
     expect(panel.get_by_text("Not recorded", exact=True)).to_have_count(4)
@@ -111,10 +125,55 @@ def run_smoke_test(page):
     expect(job_card.get_by_text("Error", exact=True)).to_be_visible()
     expect(job_card.get_by_text("Synthetic smoke test: processing failed")).to_be_visible()
 
+    if evidence_path is not None:
+        images = dict(
+            entry.split("=", 1)
+            for entry in os.environ["STAGING_SMOKE_CONTAINER_IMAGES"].splitlines()
+        )
+        evidence = {
+            "schema_version": "1.0",
+            "evidence_type": "engineering_smoke_test",
+            "module": "pharmacogenomics",
+            "result": "passed",
+            "started_at_utc": started_at.isoformat(),
+            "duration_seconds": round(monotonic() - start, 3),
+            "repository_commit": os.environ["STAGING_SMOKE_COMMIT"],
+            "workflow_run_id": os.getenv("GITHUB_RUN_ID"),
+            "environment": {
+                "type": "isolated_staging_ci",
+                "container_image_ids": images,
+                "witnessed_acceptance": False,
+            },
+            "input": {
+                "dataset_id": "pgx-staging-single-synthetic-fastq",
+                "data_origin": "synthetic",
+                "sha256": sha256(SYNTHETIC_FASTQ).hexdigest(),
+                "sample_count": 1,
+            },
+            "output": {
+                "run_id": provenance["run_id"],
+                "pipeline_mode": provenance["pipeline_mode"],
+                "rules_version": rules_version,
+                "references": provenance["references"],
+                "genome_build": (report["clinical_content"].get("metadata") or {}).get("genome_build"),
+                "review_status": report["status"],
+                "report_count": 1,
+            },
+            "checks": {
+                "celery_worker_sample_to_report": "passed",
+                "report_provenance_display": "passed",
+                "legacy_report_display_with_fixture_response": "passed",
+                "failed_job_display_with_fixture_response": "passed",
+            },
+        }
+        evidence_path.parent.mkdir(parents=True, exist_ok=True)
+        evidence_path.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+
 
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel=os.getenv("STAGING_SMOKE_BROWSER_CHANNEL") or None)
         page = browser.new_page(base_url=os.getenv("STAGING_SMOKE_URL", "http://localhost:8000"))
-        run_smoke_test(page)
+        output = os.getenv("STAGING_SMOKE_EVIDENCE_FILE")
+        run_smoke_test(page, evidence_path=Path(output) if output else None)
         browser.close()
