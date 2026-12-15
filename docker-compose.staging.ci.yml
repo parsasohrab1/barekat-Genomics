@@ -1,0 +1,6 @@
+# Use a disposable S3-compatible service on the CI runner.
+services:
+  minio:
+    image: motoserver/moto:5.1.5
+    entrypoint: ["moto_server"]
+    command: ["-H", "0.0.0.0", "-p", "9000"]

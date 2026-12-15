@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      COMPOSE_FILE: docker-compose.staging.yml
+      COMPOSE_FILE: docker-compose.staging.yml:docker-compose.staging.ci.yml
       STAGING_SMOKE_BROWSER_CHANNEL: chrome
       STAGING_SMOKE_EMAIL: admin@barekat.local
       STAGING_SMOKE_PASSWORD: admin123
