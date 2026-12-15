@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-12-15T13:10:22.007878+00:00",
+  "method": "Cloudflare Workers API GET script, extract module from multipart and compute SHA-256",
+  "worker": "mygen-dashboard-demo",
+  "deployed_module_sha256": "8f8bb9a23b2504601f6f8e3e12792f45c82e1f10b5440288bab8e08b3eb27cd0",
+  "matches_local": true,
+  "limitation": "Point-in-time observation; does not attest database contents or future deployments."
+}

@@ -1,0 +1,26 @@
+name: Dashboard qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'cloudflare/**'
+      - 'qualification/**'
+      - '.github/workflows/qualification.yml'
+permissions:
+  contents: read
+jobs:
+  fixture-qualification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test Worker contracts
+        run: node --test cloudflare/test-*.mjs
+      - name: Run fixture qualification
+        run: node qualification/qualify.mjs --revision "$GITHUB_SHA" --output qualification/evidence/ci.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-qualification
+          path: qualification/evidence/ci.json

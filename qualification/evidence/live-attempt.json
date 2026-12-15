@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "scope": "MYGEN read-only synthetic metadata dashboard",
+  "observed_at_utc": "2026-12-15T13:08:10.683Z",
+  "revision": "7512700161bbabc81f9b6e87561982be9075dbd3",
+  "worker_sha256": "8f8bb9a23b2504601f6f8e3e12792f45c82e1f10b5440288bab8e08b3eb27cd0",
+  "node": "v24.24.0",
+  "live_target": "https://mygen-dashboard-demo.clinicalbridge-hub.workers.dev",
+  "checks": [
+    {
+      "scope": "fixture",
+      "name": "database health",
+      "result": "PASS",
+      "duration_ms": 8
+    },
+    {
+      "scope": "fixture",
+      "name": "authentication and read-only boundary",
+      "result": "PASS",
+      "duration_ms": 1
+    },
+    {
+      "scope": "fixture",
+      "name": "public demo login",
+      "result": "PASS",
+      "duration_ms": 3
+    },
+    {
+      "scope": "fixture",
+      "name": "analytics 7 days",
+      "result": "PASS",
+      "duration_ms": 10
+    },
+    {
+      "scope": "fixture",
+      "name": "analytics 30 days",
+      "result": "PASS",
+      "duration_ms": 1
+    },
+    {
+      "scope": "fixture",
+      "name": "analytics 90 days",
+      "result": "PASS",
+      "duration_ms": 2
+    },
+    {
+      "scope": "fixture",
+      "name": "invalid filter and search",
+      "result": "PASS",
+      "duration_ms": 1
+    },
+    {
+      "scope": "fixture",
+      "name": "database failure is closed",
+      "result": "PASS",
+      "duration_ms": 0
+    },
+    {
+      "scope": "live",
+      "name": "database health",
+      "result": "PASS",
+      "duration_ms": 6984
+    },
+    {
+      "scope": "live",
+      "name": "unauthenticated and write denial",
+      "result": "PASS",
+      "duration_ms": 3006
+    },
+    {
+      "scope": "live",
+      "name": "public demo login",
+      "result": "PASS",
+      "duration_ms": 39
+    },
+    {
+      "scope": "live",
+      "name": "analytics 7 days",
+      "result": "PASS",
+      "duration_ms": 398
+    },
+    {
+      "scope": "live",
+      "name": "analytics 30 days",
+      "result": "PASS",
+      "duration_ms": 357
+    },
+    {
+      "scope": "live",
+      "name": "analytics 90 days",
+      "result": "PASS",
+      "duration_ms": 142
+    }
+  ],
+  "assessment": {
+    "software_fixture": "PASS",
+    "live": "PASS",
+    "independent_security_review": "NOT_RUN",
+    "clinical_validation": "NOT_RUN",
+    "representative_lab_acceptance": "NOT_RUN",
+    "trl5_confirmed": false
+  }
+}
