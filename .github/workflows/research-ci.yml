@@ -19,3 +19,20 @@ jobs:
         run: python -m pytest -q -o addopts= tests/test_integrated_genomics.py
       - name: Test versioned public reference connection
         run: python -m pytest -q -o addopts= tests/test_public_reference_modules.py
+      - name: Test simulated PGx sample-to-report API flow
+        run: python -m pytest -q -o addopts= tests/test_api_integration.py
+
+  dashboard-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci
+      - run: npm run build
