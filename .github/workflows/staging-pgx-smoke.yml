@@ -66,6 +66,8 @@ jobs:
           )"
           export STAGING_SMOKE_COMMIT STAGING_SMOKE_CONTAINER_IMAGES
           python scripts/smoke_staging_pgx.py
+      - name: Validate synthetic PGx smoke evidence
+        run: python scripts/validate_pgx_staging_evidence.py "$STAGING_SMOKE_EVIDENCE_FILE"
       - name: Upload synthetic PGx smoke evidence
         uses: actions/upload-artifact@v4
         with:
