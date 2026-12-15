@@ -57,3 +57,8 @@ Run `node --test cloudflare/test-*.mjs` for Worker unit tests. SQL policies
 require integration tests against PostgreSQL/Supabase. Unit tests alone do not
 establish production readiness. Obtain independent security and clinical
 approval before handling any real patient information.
+
+For a disposable staging project, `supabase/tests/workspace_isolation.sql`
+provides a transaction-scoped PostgreSQL role and isolation test. Review any
+auth.users triggers before running it. The script simulates verified JWT claims
+for database policy testing and does not replace end-to-end sign-in tests.
