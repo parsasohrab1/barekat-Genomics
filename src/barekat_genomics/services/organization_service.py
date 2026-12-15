@@ -7,6 +7,7 @@ import uuid
 from sqlalchemy.orm import Session
 
 from barekat_genomics.core.tenant import DEFAULT_ORG_NAME, DEFAULT_ORG_SLUG
+from barekat_genomics.core.rbac import is_valid_role
 from barekat_genomics.models.organization import Organization, OrganizationMembership
 from barekat_genomics.models.user import User
 
@@ -104,3 +105,22 @@ class OrganizationService:
             .first()
             is not None
         )
+
+    def effective_role(self, user: User, organization_id: uuid.UUID) -> str | None:
+        """Resolve permissions within the selected organization.
+
+        The account role applies to the primary organization only. Legacy
+        non-primary 'member' memberships have no implicit permissions.
+        """
+        membership = self.db.query(OrganizationMembership).filter(
+            OrganizationMembership.user_id == user.id,
+            OrganizationMembership.organization_id == organization_id,
+        ).first()
+        if user.organization_id == organization_id:
+            return user.role if is_valid_role(user.role) else None
+        if not membership:
+            return None
+        role = membership.org_role
+        if role == "owner":
+            return "admin"
+        return role if is_valid_role(role) else None

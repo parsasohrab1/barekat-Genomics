@@ -38,7 +38,9 @@ def me(
 
     db_user = db.query(User).filter(User.id == user.id).first()
     if db_user:
-        return UserResponse.model_validate(db_user)
+        return UserResponse.model_validate(db_user).model_copy(update={
+            "role": user.role, "organization_id": user.organization_id
+        })
     return UserResponse(
         id=user.id,
         email=user.email,

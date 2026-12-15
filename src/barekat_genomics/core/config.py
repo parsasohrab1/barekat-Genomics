@@ -131,6 +131,17 @@ class Settings(BaseSettings):
     def is_production(self) -> bool:
         return self.app_env == "production"
 
+    def validate_production_security(self) -> None:
+        if not self.is_production:
+            return
+        if not self.auth_enabled or not self.audit_log_enabled:
+            raise ValueError("Production requires authentication and audit logging")
+        if (len(self.secret_key) < 32 or self.secret_key == "change-me-in-production"
+                or len(self.encryption_key) < 32
+                or self.encryption_key == "change-me-32-byte-key-for-phi!!"
+                or self.secret_key == self.encryption_key):
+            raise ValueError("Production requires distinct, non-default secrets of at least 32 characters")
+
 
 @lru_cache
 def get_settings() -> Settings:

@@ -75,11 +75,13 @@ def interpret_variants(
 ) -> list[tuple[CalledVariant, VariantInterpretation]]:
     model_version = _classifier.active_version or "v1"
     cache = _annotation_cache()
+    reference_fingerprint = _registry.fingerprint()
     results = []
     model = _classifier._models.get(model_version) or next(iter(_classifier._models.values()), None)
 
     for variant in variants:
-        cached = cache.get(variant, genome_build=genome_build, model_version=model_version)
+        cached = cache.get(variant, genome_build=genome_build, model_version=model_version,
+                           reference_fingerprint=reference_fingerprint)
         if cached:
             # compatibility with old cache lacking the new fields
             cached.setdefault("feature_contributions", [])
@@ -138,7 +140,8 @@ def interpret_variants(
             guideline_drugs=drugs,
         )
         results.append((variant, interp))
-        cache.set(variant, asdict(interp), genome_build=genome_build, model_version=model_version)
+        cache.set(variant, asdict(interp), genome_build=genome_build, model_version=model_version,
+                  reference_fingerprint=reference_fingerprint)
 
     ranked = sorted(results, key=lambda x: x[1].priority_score, reverse=True)
     for i, (variant, interp) in enumerate(ranked, start=1):

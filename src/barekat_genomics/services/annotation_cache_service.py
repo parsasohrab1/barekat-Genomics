@@ -27,11 +27,15 @@ def build_cache_key(
     *,
     genome_build: str = "GRCh38",
     model_version: str = "v1",
+    reference_fingerprint: str = "",
 ) -> str:
+    prefix = f"ann:{genome_build}:{model_version}"
+    if reference_fingerprint:
+        prefix += f":{reference_fingerprint}"
     if variant.rs_id:
-        return f"ann:{genome_build}:{model_version}:{variant.rs_id}"
+        return f"{prefix}:{variant.rs_id}"
     return (
-        f"ann:{genome_build}:{model_version}:"
+        f"{prefix}:"
         f"{variant.chromosome}:{variant.position}:{variant.ref_allele}:{variant.alt_allele}"
     )
 
@@ -46,7 +50,9 @@ class AnnotationCacheService:
 
     @property
     def enabled(self) -> bool:
-        return self.settings.annotation_cache_enabled
+        # This legacy cache has no organization column. Never share
+        # patient-derived annotations between tenants.
+        return self.settings.annotation_cache_enabled and not self.settings.multi_tenant_enabled
 
     def _get_redis(self) -> redis.Redis:
         if self._redis is None:
@@ -62,11 +68,13 @@ class AnnotationCacheService:
         *,
         genome_build: str = "GRCh38",
         model_version: str = "v1",
+        reference_fingerprint: str = "",
     ) -> dict | None:
         if not self.enabled:
             return None
 
-        key = build_cache_key(variant, genome_build=genome_build, model_version=model_version)
+        key = build_cache_key(variant, genome_build=genome_build, model_version=model_version,
+                              reference_fingerprint=reference_fingerprint)
 
         try:
             raw = self._get_redis().get(key)
@@ -105,11 +113,13 @@ class AnnotationCacheService:
         *,
         genome_build: str = "GRCh38",
         model_version: str = "v1",
+        reference_fingerprint: str = "",
     ) -> None:
         if not self.enabled:
             return
 
-        key = build_cache_key(variant, genome_build=genome_build, model_version=model_version)
+        key = build_cache_key(variant, genome_build=genome_build, model_version=model_version,
+                              reference_fingerprint=reference_fingerprint)
 
         try:
             self._get_redis().setex(

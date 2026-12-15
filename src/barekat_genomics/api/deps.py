@@ -98,12 +98,15 @@ async def get_current_user(
     org = organizations.get(org_id)
     if not org or not org.is_active:
         raise HTTPException(status_code=403, detail="Organization is inactive")
+    role = organizations.effective_role(user, org_id)
+    if role is None:
+        raise HTTPException(status_code=403, detail="Organization role required")
 
     set_current_org_id(org_id)
     return CurrentUser(
         id=user.id,
         email=user.email,
-        role=user.role,
+        role=role,
         full_name=user.full_name,
         organization_id=org_id,
     )

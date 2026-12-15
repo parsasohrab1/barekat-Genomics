@@ -269,12 +269,19 @@ class ClinicalReportMetadata(BaseModel):
 class ReportReference(BaseModel):
     name: str
     version: str | None = None
+    sha256: str | None = None
+    verified: bool = False
+    release: str | None = None
+    source_url: str | None = None
+    retrieved_at: str | None = None
+    license: str | None = None
+    genome_build: str | None = None
 
 
 class ReportRunProvenance(BaseModel):
     run_id: UUID
     pipeline_mode: Literal["simulated", "production"]
-    rules_version: str
+    rules_version: str | None = None
     references: list[ReportReference] = Field(default_factory=list)
 
 

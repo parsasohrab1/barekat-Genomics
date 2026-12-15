@@ -55,6 +55,7 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    settings.validate_production_security()
 
     app = FastAPI(
         title="MYGEN",

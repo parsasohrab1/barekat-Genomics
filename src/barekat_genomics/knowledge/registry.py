@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from hashlib import sha256
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -16,6 +15,7 @@ from barekat_genomics.knowledge.loaders import (
     load_pharmgkb_tsv,
 )
 from barekat_genomics.knowledge.models import VariantKnowledge
+from barekat_genomics.knowledge.provenance import ProvenanceError, verify_manifest
 
 REFERENCE_FILES = {
     "dbSNP": "dbsnp.tsv",
@@ -42,6 +42,7 @@ class KnowledgeRegistry:
         self.knowledge_dir = knowledge_dir or _default_knowledge_dir()
         self._loaded = False
         self._reference_versions: dict[str, str] = {}
+        self._reference_metadata: dict[str, dict] = {}
         self._by_rsid: dict[str, VariantKnowledge] = {}
         self._by_pos: dict[str, VariantKnowledge] = {}
         self._cpic_gene_drug: dict[tuple[str, str], dict] = {}
@@ -50,6 +51,15 @@ class KnowledgeRegistry:
         if self._loaded:
             return
         d = self.knowledge_dir
+        settings = get_settings()
+        metadata = verify_manifest(
+            d, REFERENCE_FILES,
+            required=settings.is_production or settings.pipeline_mode == "production",
+        )
+        for source, entry in metadata.items():
+            build = entry.get("genome_build")
+            if build and build != settings.genome_build:
+                raise ProvenanceError(f"Reference genome build mismatch: {source}")
 
         for rsid, rec in load_dbsnp_tsv(d / "dbsnp.tsv").items():
             self._merge_rsid(rsid, rec)
@@ -76,15 +86,24 @@ class KnowledgeRegistry:
             if rec.gene and rec.gene.upper() in cpic_by_gene:
                 self._merge_rsid(rsid, cpic_by_gene[rec.gene.upper()])
 
-        for source, filename in REFERENCE_FILES.items():
-            path = d / filename
-            if path.is_file():
-                with path.open("rb") as stream:
-                    digest = sha256()
-                    for block in iter(lambda: stream.read(1024 * 1024), b""):
-                        digest.update(block)
-                self._reference_versions[source] = f"sha256:{digest.hexdigest()}"
+        self._reference_metadata = metadata
+        self._reference_versions = {
+            source: f"sha256:{entry['sha256']}" for source, entry in metadata.items()
+        }
         self._loaded = True
+
+    def reference_metadata(self, source: str) -> dict:
+        self._ensure_loaded()
+        return dict(self._reference_metadata.get(source, {"verified": False}))
+
+    def fingerprint(self) -> str:
+        import hashlib
+        import json
+
+        self._ensure_loaded()
+        return hashlib.sha256(
+            json.dumps(self._reference_metadata, sort_keys=True).encode()
+        ).hexdigest()
 
     def reference_versions(self, sources: list[str]) -> dict[str, str]:
         self._ensure_loaded()

@@ -161,8 +161,17 @@ export interface DrugInteraction {
 export interface ReportRunProvenance {
   run_id: string;
   pipeline_mode: "simulated" | "production";
-  rules_version: string;
-  references: { name: string; version: string | null }[];
+  rules_version: string | null;
+  references: {
+    name: string;
+    version: string | null;
+    verified?: boolean;
+    release?: string | null;
+    source_url?: string | null;
+    retrieved_at?: string | null;
+    license?: string | null;
+    genome_build?: string | null;
+  }[];
 }
 
 export interface ClinicalReportContent {

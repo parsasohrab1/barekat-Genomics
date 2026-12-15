@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
-from barekat_genomics.api.access import require_report
+from barekat_genomics.api.access import consistent_reports, require_report
 from barekat_genomics.api.deps import (
     CurrentUser,
     assert_patient_access,
@@ -51,7 +51,7 @@ def list_reports(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access not allowed")
     service = ReportService(db)
     reports = service.list_for_user(user.id, user.role, skip=skip, limit=limit, organization_id=user.organization_id)
-    return [ReportResponse.model_validate(r) for r in reports]
+    return [ReportResponse.model_validate(r) for r in consistent_reports(db, user, reports)]
 
 
 @router.get("/patient/{patient_id}", response_model=list[ReportResponse])
@@ -68,7 +68,7 @@ def list_patient_reports(
     assert_patient_access(user, patient)
     service = ReportService(db)
     reports = service.list_by_patient(patient_id, role=user.role)
-    return [ReportResponse.model_validate(r) for r in reports]
+    return [ReportResponse.model_validate(r) for r in consistent_reports(db, user, reports)]
 
 
 @router.get("/review-queue", response_model=list[ReviewQueueItem])
@@ -81,7 +81,7 @@ def list_review_queue(
     review = ReviewService(db)
     reports = review.list_review_queue(skip=skip, limit=limit, organization_id=user.organization_id)
     items = []
-    for report in reports:
+    for report in consistent_reports(db, user, reports):
         item = ReviewQueueItem.model_validate(report)
         item.pending_variant_count = review.pending_variant_count(report.id)
         items.append(item)

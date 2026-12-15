@@ -199,3 +199,36 @@ def test_dashboard_analytics_time_search_and_tenant_scope(client, db_session, te
     literal = client.get("/api/v1/dashboard/analytics?days=30&search=%25", headers=headers)
     assert literal.status_code == 200
     assert literal.json()["activity"] == []
+
+
+def test_secondary_membership_never_inherits_primary_admin(client, db_session, tenants):
+    _, second, admin, _, _, headers, _ = tenants
+    membership = OrganizationMembership(
+        user_id=admin.id, organization_id=second.id, org_role="member"
+    )
+    db_session.add(membership)
+    db_session.commit()
+    selected = {**headers, "X-Organization-Id": str(second.id)}
+    assert client.get("/api/v1/users/", headers=selected).status_code == 403
+    membership.org_role = "lab_tech"
+    db_session.commit()
+    assert client.get("/api/v1/users/", headers=selected).status_code == 403
+    me = client.get("/api/v1/auth/me", headers=selected)
+    assert me.status_code == 200
+    assert me.json()["role"] == "lab_tech"
+    assert me.json()["organization_id"] == str(second.id)
+    assert client.get("/api/v1/samples/", headers=selected).status_code == 200
+    db_session.delete(membership)
+    db_session.commit()
+    assert client.get("/api/v1/samples/", headers=selected).status_code == 403
+
+
+def test_inconsistent_report_is_hidden_from_detail_and_lists(client, db_session, tenants):
+    _, _, _, _, records, headers, _ = tenants
+    report = records[0][4]
+    report.pipeline_job_id = records[1][2].id
+    db_session.commit()
+    assert client.get(f"/api/v1/reports/{report.id}", headers=headers).status_code == 404
+    listing = client.get("/api/v1/reports/", headers=headers)
+    assert listing.status_code == 200
+    assert str(report.id) not in {row["id"] for row in listing.json()}

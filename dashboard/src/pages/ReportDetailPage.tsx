@@ -441,9 +441,13 @@ export default function ReportDetailPage() {
               <dd>
                 {provenance?.references.length ? (
                   <ul className="space-y-1">
-                    {provenance.references.map(({ name, version }) => (
-                      <li key={JSON.stringify([name, version])} className="break-all">
-                        {name} · {version ?? "Version not recorded"}
+                    {provenance.references.map((reference) => (
+                      <li key={JSON.stringify([reference.name, reference.version])} className="break-all">
+                        {reference.name} · {reference.release ?? reference.version ?? "Version not recorded"}
+                        <span className="block text-xs text-slate-500">
+                          {reference.verified ? "File integrity verified" : "Unverified provenance"}
+                          {reference.retrieved_at ? ` · ${reference.retrieved_at}` : ""}
+                        </span>
                       </li>
                     ))}
                   </ul>

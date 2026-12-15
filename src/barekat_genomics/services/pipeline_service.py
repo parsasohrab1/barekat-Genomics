@@ -246,33 +246,36 @@ class PipelineService:
                 REPORT_STATUS_PENDING_GENETIC if needs_genetic_review else REPORT_STATUS_PENDING_FINAL
             )
             content = result.clinical_content
-            if job.module in ("pharmacogenomics", "pgx_panel"):
-                references = {
-                    (source, interp.reference_versions.get(source))
-                    for _, interp in result.interpretations
-                    for source in interp.knowledge_sources
-                }
-                sources_with_annotations = {source for source, _ in references}
-                references.update(
-                    (source, None)
-                    for recommendation in content.get("drug_recommendations", [])
-                    for source in recommendation.get("sources", [])
-                    if source not in sources_with_annotations
-                )
-                content = {
-                    **content,
-                    "run_provenance": {
-                        "run_id": str(job.id),
-                        "pipeline_mode": get_settings().pipeline_mode,
-                        "rules_version": PGX_RULESET_VERSION,
-                        "references": [
-                            {"name": source, "version": version}
-                            for source, version in sorted(
-                                references, key=lambda reference: (reference[0], reference[1] or "")
-                            )
-                        ],
-                    },
-                }
+            from barekat_genomics.knowledge import get_knowledge_registry
+
+            registry = get_knowledge_registry()
+            references = {
+                source
+                for _, interp in result.interpretations
+                for source in interp.knowledge_sources
+            }
+            references.update(
+                source
+                for recommendation in content.get("drug_recommendations", [])
+                for source in recommendation.get("sources", [])
+            )
+            references.update((result.module_analysis or {}).get("sources", []))
+            versions = registry.reference_versions(sorted(references))
+            content = {
+                **content,
+                "run_provenance": {
+                    "run_id": str(job.id),
+                    "pipeline_mode": get_settings().pipeline_mode,
+                    "rules_version": PGX_RULESET_VERSION if job.module in (
+                        "pharmacogenomics", "pgx_panel"
+                    ) else None,
+                    "references": [
+                        {"name": source, "version": versions.get(source),
+                         **registry.reference_metadata(source)}
+                        for source in sorted(references)
+                    ],
+                },
+            }
             report = GenomicReport(
                 patient_id=sample.patient_id,
                 pipeline_job_id=job.id,

@@ -58,7 +58,26 @@ def require_report(db: Session, user: CurrentUser, report_id: uuid.UUID) -> Geno
         raise HTTPException(status_code=404, detail="Report not found")
     report, patient = row
     _accessible(patient, user)
+    if report.pipeline_job_id:
+        job = require_job(db, user, report.pipeline_job_id)
+        sample = require_sample(db, user, job.sample_id)
+        if sample.patient_id != report.patient_id:
+            raise HTTPException(status_code=404, detail="Report not found")
     return report
+
+
+def consistent_reports(db: Session, user: CurrentUser, reports: list) -> list:
+    """Hide legacy reports with inconsistent job or paired-sample ownership."""
+    visible = []
+    for report in reports:
+        try:
+            require_report(db, user, report.id)
+        except HTTPException as exc:
+            if exc.status_code not in (403, 404):
+                raise
+        else:
+            visible.append(report)
+    return visible
 
 
 def require_job(db: Session, user: CurrentUser, job_id: uuid.UUID) -> PipelineJob:
