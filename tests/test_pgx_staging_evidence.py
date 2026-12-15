@@ -28,6 +28,7 @@ def valid_record():
             "pipeline_mode": "simulated",
             "rules_version": "1",
             "report_count": 1,
+            "references": [{"name": "dbSNP", "version": None}],
         },
         "checks": dict.fromkeys((
             "celery_worker_sample_to_report",
@@ -60,3 +61,26 @@ def test_rejects_clinical_claim_and_invalid_identifiers():
     assert "Unexpected witnessed acceptance" in errors
     assert "Invalid repository_commit" in errors
     assert "Invalid run_id" in errors
+
+def test_rejects_malformed_sections_and_nonfinite_duration():
+    for section in ("environment", "input", "output", "checks"):
+        record = valid_record()
+        record[section] = []
+        assert "environment, input, output and checks must be objects" in validate_evidence(record)
+    record = valid_record()
+    record["duration_seconds"] = float("nan")
+    assert "Invalid duration_seconds" in validate_evidence(record)
+    assert validate_evidence(None) == ["Evidence must be a JSON object"]
+
+
+def test_rejects_invalid_reference_metadata_and_boolean_counts():
+    record = valid_record()
+    record["output"]["references"] = [None, {"name": "", "version": 42}]
+    record["output"]["report_count"] = True
+    record["input"]["sample_count"] = True
+    errors = validate_evidence(record)
+    assert "Invalid reference entry" in errors
+    assert "Invalid reference name" in errors
+    assert "Invalid reference version" in errors
+    assert "Expected one report" in errors
+    assert "Expected one sample" in errors
