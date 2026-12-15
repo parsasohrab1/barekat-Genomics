@@ -21,7 +21,10 @@ def validate_clinical_content(content: dict) -> dict:
 
     payload = dict(content or {})
     payload.setdefault("schema_version", CLINICAL_REPORT_SCHEMA_VERSION)
-    return ClinicalReportContent.model_validate(payload).model_dump(mode="json")
+    normalized = ClinicalReportContent.model_validate(payload).model_dump(mode="json")
+    if normalized["run_provenance"] is None:
+        normalized.pop("run_provenance")
+    return normalized
 
 
 def build_clinical_report(

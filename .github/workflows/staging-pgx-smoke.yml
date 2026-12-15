@@ -11,6 +11,7 @@ jobs:
     env:
       COMPOSE_FILE: docker-compose.staging.yml:docker-compose.staging.ci.yml
       STAGING_SMOKE_BROWSER_CHANNEL: chrome
+      STAGING_SMOKE_REFERENCE_FILE: data/smoke-knowledge/dbsnp.tsv
       STAGING_SMOKE_EMAIL: admin@barekat.local
       STAGING_SMOKE_PASSWORD: admin123
     steps:
@@ -34,7 +35,9 @@ jobs:
         run: google-chrome --version
       - name: Start staging and seed demo users
         run: |
-          cp .env.staging.example .env.staging
+          sed 's|^KNOWLEDGE_DIR=.*|KNOWLEDGE_DIR=/data/smoke-knowledge|' .env.staging.example > .env.staging
+          mkdir -p data/smoke-knowledge
+          printf 'rsid\nrs4244285\n' > "$STAGING_SMOKE_REFERENCE_FILE"
           docker compose up -d --build
           for attempt in {1..30}; do
             if curl --fail --silent --max-time 5 http://localhost:8000/api/v1/health/live; then

@@ -38,6 +38,9 @@ class ReportService:
             report.drug_recommendations,
             patient_external_id=patient.external_id if patient else None,
         )
+        provenance = (report.clinical_content or {}).get("run_provenance")
+        if provenance is not None:
+            content["run_provenance"] = provenance
         content = validate_clinical_content(content)
         if report.status != REPORT_STATUS_COMPLETED:
             return content

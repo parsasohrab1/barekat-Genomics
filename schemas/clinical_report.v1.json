@@ -1,4 +1,3 @@
-# Clinical Report JSON Schema v1 — barekat Genomics
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://barekat.local/schemas/clinical_report.v1.json",
@@ -30,6 +29,26 @@
     },
     "drug_recommendations": { "type": "array", "items": { "type": "object" } },
     "drug_interactions": { "type": "array", "items": { "type": "object" } },
+    "run_provenance": {
+      "type": ["object", "null"],
+      "required": ["run_id", "pipeline_mode", "rules_version", "references"],
+      "properties": {
+        "run_id": { "type": "string", "format": "uuid" },
+        "pipeline_mode": { "enum": ["simulated", "production"] },
+        "rules_version": { "type": "string" },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "version": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
     "digital_signature": {
       "type": ["object", "null"]
     },

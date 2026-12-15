@@ -18,6 +18,7 @@ from barekat_genomics.models.sample import SequencingSample
 from barekat_genomics.models.variant import Variant, VariantAnnotation
 from barekat_genomics.models.report import GenomicReport
 from barekat_genomics.modules.registry import DEFAULT_MODULE, get_module
+from barekat_genomics.pipeline.interpretation import PGX_RULESET_VERSION
 from barekat_genomics.pipeline.orchestrator import run_full_pipeline
 from barekat_genomics.pipeline.priority import resolve_priority
 from barekat_genomics.pipeline.runners import get_runner
@@ -244,6 +245,34 @@ class PipelineService:
             report_status = (
                 REPORT_STATUS_PENDING_GENETIC if needs_genetic_review else REPORT_STATUS_PENDING_FINAL
             )
+            content = result.clinical_content
+            if job.module in ("pharmacogenomics", "pgx_panel"):
+                references = {
+                    (source, interp.reference_versions.get(source))
+                    for _, interp in result.interpretations
+                    for source in interp.knowledge_sources
+                }
+                sources_with_annotations = {source for source, _ in references}
+                references.update(
+                    (source, None)
+                    for recommendation in content.get("drug_recommendations", [])
+                    for source in recommendation.get("sources", [])
+                    if source not in sources_with_annotations
+                )
+                content = {
+                    **content,
+                    "run_provenance": {
+                        "run_id": str(job.id),
+                        "pipeline_mode": get_settings().pipeline_mode,
+                        "rules_version": PGX_RULESET_VERSION,
+                        "references": [
+                            {"name": source, "version": version}
+                            for source, version in sorted(
+                                references, key=lambda reference: (reference[0], reference[1] or "")
+                            )
+                        ],
+                    },
+                }
             report = GenomicReport(
                 patient_id=sample.patient_id,
                 pipeline_job_id=job.id,
@@ -251,7 +280,7 @@ class PipelineService:
                 status=report_status,
                 summary=result.report_summary,
                 drug_recommendations=result.drug_recommendations,
-                clinical_content=result.clinical_content,
+                clinical_content=content,
                 variant_summary={
                     "total_variants": len(result.variants),
                     "high_priority": sum(
