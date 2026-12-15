@@ -1,0 +1,6 @@
+*
+!README.md
+!pyproject.toml
+!src/
+!alembic/
+!alembic.ini

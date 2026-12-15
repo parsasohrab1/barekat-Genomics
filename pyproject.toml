@@ -19,6 +19,7 @@ dependencies = [
     "python-jose[cryptography]>=3.3.0",
     "cryptography>=43.0.0",
     "passlib[bcrypt]>=1.7.4",
+    "bcrypt<5",  # Passlib 1.7 probes bcrypt with a password longer than 72 bytes.
     "httpx>=0.28.0",
     "numpy>=2.1.0",
     "pandas>=2.2.0",
