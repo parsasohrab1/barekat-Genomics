@@ -33,7 +33,7 @@
       "name": "GIAB_README_v4.2.1.txt",
       "bytes": 19920,
       "sha256": "70e7d8cd54119c40e1be946574ce1b91db835af594809466bcf7d3727eaa9699",
-      "source": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/README.md",
+      "source": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/README_v4.2.1.txt",
       "storage": "repository"
     },
     {
@@ -54,8 +54,9 @@
       "name": "HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed.gz",
       "bytes": 3814098,
       "sha256": "70af4b049dd8b243bfcd1e9c7bad1d29ee8e571e662ed27ec210060f763a5e4f",
-      "source": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed.gz",
-      "storage": "local download only"
+      "source": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+      "storage": "repository",
+      "derived_from": "HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed"
     },
     {
       "name": "Supplemental-Table-2-6-15-21_SH_HR.xlsx",
@@ -76,6 +77,13 @@
       "bytes": 45756,
       "sha256": "ab35707b41eeed1fb337ef4ed807acba7fb62bd46656ec07128aeda7c8078081",
       "source": "https://www.cdc.gov/lab-quality/media/files/2024/08/wbbsite-data-Supplemental-table-2-final_AG-rev-edit-8-12-22.xlsx",
+      "storage": "repository"
+    },
+    {
+      "name": "HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi",
+      "bytes": 1657747,
+      "sha256": "23162712553413b10f88916c28bd1238deb703a7237be2910440773beea71894",
+      "source": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi",
       "storage": "repository"
     }
   ]
