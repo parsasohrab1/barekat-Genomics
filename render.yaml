@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: mygen-demo-api
+    runtime: python
+    plan: free
+    branch: codex/pgx-integrated
+    buildCommand: python -m pip install .
+    startCommand: alembic upgrade head && python -m barekat_genomics.hosted_seed && uvicorn barekat_genomics.hosted_demo:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: AUTH_ENABLED
+        value: "true"
+      - key: AUDIT_LOG_ENABLED
+        value: "true"
+      - key: METRICS_ENABLED
+        value: "false"
+      - key: PIPELINE_MODE
+        value: simulated
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: DEMO_ADMIN_EMAIL
+        value: demo-admin@mygen.local
+      - key: DEMO_ADMIN_PASSWORD
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

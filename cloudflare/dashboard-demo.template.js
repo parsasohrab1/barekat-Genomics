@@ -2,7 +2,29 @@ const ASSETS=__ASSETS__;
 const user={id:"00000000-0000-4000-8000-000000000001",email:"admin@mygen.local",full_name:"MYGEN Demo",role:"admin",is_active:true};
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 async function unpack(a){const b=Uint8Array.from(atob(a.data),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();}
-export default {async fetch(req){
+export default {async fetch(req,env){
+ const incoming=new URL(req.url);
+ if(env?.MYGEN_API_ORIGIN && incoming.pathname.startsWith("/api/v1/")){
+  let origin;
+  try {origin=new URL(env.MYGEN_API_ORIGIN);} catch {return json({detail:"Invalid API configuration"},503);}
+  if(origin.protocol!=="https:" || !origin.hostname.endsWith(".onrender.com") ||
+     origin.username || origin.password || origin.port || origin.pathname!=="/" || origin.search || origin.hash)
+   return json({detail:"Invalid API configuration"},503);
+  const headers=new Headers();
+  for(const name of ["authorization","content-type","x-organization-id","accept"])
+   if(req.headers.has(name))headers.set(name,req.headers.get(name));
+  try {
+   const upstream=await fetch(new URL(incoming.pathname+incoming.search,origin),{
+    method:req.method,headers,body:["GET","HEAD"].includes(req.method)?undefined:req.body,
+    redirect:"manual",signal:AbortSignal.timeout(60000)
+   });
+   if(upstream.status>=300 && upstream.status<400)return json({detail:"Unexpected API redirect"},502);
+   const responseHeaders=new Headers({"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});
+   for(const name of ["content-type","content-disposition","www-authenticate"])
+    if(upstream.headers.has(name))responseHeaders.set(name,upstream.headers.get(name));
+   return new Response(upstream.body,{status:upstream.status,headers:responseHeaders});
+  } catch {return json({detail:"Backend unavailable"},502);}
+ }
 const ago=(days)=>new Date(Date.now()-days*86400000).toISOString();
 const jobs=["completed","running","pending","completed","failed"].map((status,i)=>({id:"00000000-0000-4000-8000-00000000010"+i,sample_id:"00000000-0000-4000-8000-00000000020"+i,sample_label:"DEMO-"+(i+1),module:"pharmacogenomics",stage:status==="completed"?"complete":status,status,qc_metrics:null,error_message:null,started_at:null,completed_at:null,created_at:ago(5-i)}));
 const reports=[0,1].map(i=>({id:"00000000-0000-4000-8000-00000000030"+i,patient_id:"00000000-0000-4000-8000-00000000040"+i,report_type:"pharmacogenomic",status:"completed",summary:"Synthetic demonstration record",drug_recommendations:[],clinical_content:{schema_version:"1.0",executive_summary:["Synthetic demonstration record. No clinical findings."],high_priority_variants:[],drug_recommendations:[],drug_interactions:[],run_provenance:{run_id:"00000000-0000-4000-8000-00000000010"+i,pipeline_mode:"simulated",rules_version:"demo",references:[{name:"Synthetic demo fixture",version:"demo-v1",verified:false}]}},variant_summary:null,created_at:ago(3-i),finalized_at:null}));
@@ -57,7 +79,8 @@ const samples=patients.map((p,i)=>({id:"00000000-0000-4000-8000-00000000020"+i,p
  let body=await unpack(a);
  if(a.type==="text/html"){
   let html=new TextDecoder().decode(body);
-  html=html.replace("<body>",'<body><div style="position:fixed;bottom:8px;right:8px;z-index:99999;background:#17324d;color:white;padding:7px 12px;border-radius:8px;font:12px sans-serif">Cloudflare · Read-only demo · No clinical data</div>');
+  const label=env?.MYGEN_API_ORIGIN?"Cloudflare · Hosted demo · No clinical data":"Cloudflare · Read-only demo · No clinical data";
+  html=html.replace("<body>",'<body><div style="position:fixed;bottom:8px;right:8px;z-index:99999;background:#17324d;color:white;padding:7px 12px;border-radius:8px;font:12px sans-serif">'+label+'</div>');
   body=html;
  }
  return new Response(req.method==="HEAD"?null:body,{headers:{"Content-Type":a.type,"X-Content-Type-Options":"nosniff","Cache-Control":a.type==="text/html"?"no-store":"public, max-age=3600"}});
